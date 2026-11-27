@@ -18,6 +18,15 @@ const minutes = Date.now(60000);
 // --- Parameter dasar ONT (TR-098) ---
 declare("InternetGatewayDevice.DeviceInfo.*", {path: daily, value: daily});
 declare("InternetGatewayDevice.ManagementServer.*", {path: daily, value: daily});
+// Declare level OBJEK (path saja, tanpa value): memicu penemuan instance
+// (GetParameterNames) untuk objek-objek tabel halaman detail. Tabel
+// "WAN PPP"/"WAN IP"/"SSID-LIST" di UI terikat ke objek wildcard dan
+// hanya menggambar instance yang OBJEKNYA sudah ditemukan — daun yang
+// ter-cache saja tidak cukup (terbukti: daun CD.3 lengkap di cache tapi
+// tabel WAN PPP hanya menggambar instance milik WANConnectionDevice.1).
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection", {path: hourly});
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection", {path: hourly});
+declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration", {path: hourly});
 declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.*", {path: hourly, value: hourly});
 declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*.*", {path: hourly, value: hourly});
 // Pola diakhiri *.* (level daun), BUKAN * (level instance): declare pada
