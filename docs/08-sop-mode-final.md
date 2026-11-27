@@ -96,3 +96,21 @@ Jendela status Online di UI dihitung importer dari interval yang sama
 pernah selisih. ONT yang informnya mati total tetap perlu disentuh
 sekali (Summon/reboot) sebelum bisa ditegakkan, karena ACS hanya bisa
 mengoreksi saat ada session.
+
+## Kredensial bawaan admin/admin
+
+Mulai paket ini, kredensial TR-069 bawaan adalah **admin/admin**
+(ACS_USER/ACS_PASS dan CR_USER/CR_PASS) agar pemasangan pertama
+semudah mungkin. Perlakukan sebagai kata sandi sementara:
+
+- Ganti setelah instalasi berjalan: edit `/opt/genieacs/TR069-CREDENTIALS.txt`
+  lalu jalankan ulang `sudo bash install/import-config.sh`, ATAU edit
+  provision `tr069-only` langsung di dashboard GenieACS (Admin →
+  Provisions). File kredensial yang sudah ada tidak pernah ditimpa
+  importer, jadi perubahan selalu disengaja.
+- Samakan nilai yang sama di profile TR-069 OLT (username/password)
+  agar kedua penulis menulis nilai identik.
+- ONT yang sudah terlanjur bootstrap memakai kredensial lama di
+  kolomnya; nilai baru berlaku untuk bootstrap berikutnya atau edit
+  manual per perangkat di tab Parameters. Selama autentikasi CWMP di
+  server belum dikunci, perbedaan ini tidak memutus inform.

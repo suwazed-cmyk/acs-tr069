@@ -43,8 +43,8 @@ sampai selesai:
    terpasang dan berjalan sebagai service systemd.
 2. Konfigurasi **mode final** ter-import otomatis: provision `tr069-only`,
    preset bootstrap + readonly, 3 virtual parameter. Kredensial TR-069
-   dibuat acak kuat, tersimpan di `/opt/genieacs/TR069-CREDENTIALS.txt`
-   (hanya root).
+   bawaan **admin/admin**, tersimpan di `/opt/genieacs/TR069-CREDENTIALS.txt`
+   (hanya root) — **ganti setelah instalasi** (lihat docs/08).
 3. UI resmi GenieACS langsung terisi konfigurasi lengkap berbasis paket
    komunitas **GACS** (kolom Devices incl. RX power & suhu, filter, halaman
    device & overview) — **tanpa autoconfig GACS**: provision/preset tetap

@@ -10,8 +10,9 @@
 #    1. Repo ini di-clone ke /opt/acs-tr069
 #    2. Node.js 20 + MongoDB 7.0 + GenieACS terpasang & jalan (systemd)
 #    3. Mode final ter-import: provision tr069-only + preset bootstrap +
-#       readonly-refresh + 3 virtual parameter; kredensial TR-069 dibuat
-#       acak kuat dan disimpan di /opt/genieacs/TR069-CREDENTIALS.txt
+#       readonly-refresh + 3 virtual parameter; kredensial TR-069 bawaan
+#       admin/admin, disimpan di /opt/genieacs/TR069-CREDENTIALS.txt
+#       (ganti setelah instalasi — lihat docs/08)
 #    4. Kolom & filter UI resmi GenieACS terrapikan (kustomisasi ui.* aman)
 #  Panel modern TIDAK ikut terpasang — pasang terpisah dengan install-panel.sh
 # ============================================================

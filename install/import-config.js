@@ -38,10 +38,10 @@ function readProvision(file, replacements) {
 }
 
 async function main() {
-  const ACS_USER = process.env.GENIEACS_IMPORT_ACS_USER || "acsuser";
-  const ACS_PASS = process.env.GENIEACS_IMPORT_ACS_PASS || "GANTI_PASSWORD_ACS";
-  const CR_USER  = process.env.GENIEACS_IMPORT_CR_USER  || "acs";
-  const CR_PASS  = process.env.GENIEACS_IMPORT_CR_PASS  || "GANTI_PASSWORD_CR";
+  const ACS_USER = process.env.GENIEACS_IMPORT_ACS_USER || "admin";
+  const ACS_PASS = process.env.GENIEACS_IMPORT_ACS_PASS || "admin";
+  const CR_USER  = process.env.GENIEACS_IMPORT_CR_USER  || "admin";
+  const CR_PASS  = process.env.GENIEACS_IMPORT_CR_PASS  || "admin";
   const INTERVAL = parseInt(process.env.GENIEACS_IMPORT_INTERVAL || "300", 10);
 
   const { MongoClient } = loadMongoDriver();

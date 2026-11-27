@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Import konfigurasi mode final ke Genieacs + buat kredensial TR-069 acak.
+# Import konfigurasi mode final ke Genieacs + siapkan kredensial TR-069.
 # Dipanggil otomatis oleh install.sh; bisa juga dijalankan sendiri:
 #   sudo bash install/import-config.sh
 set -euo pipefail
@@ -14,14 +14,18 @@ if [[ -f "$CRED_FILE" ]]; then
   # shellcheck disable=SC1090
   source <(grep -E '^(ACS_USER|ACS_PASS|CR_USER|CR_PASS|INFORM_INTERVAL)=' "$CRED_FILE" | sed 's/^/export /')
 else
-  export ACS_USER="acsuser"
-  export ACS_PASS="$(openssl rand -base64 18 | tr -d '/+=' | head -c 20)"
-  export CR_USER="acs"
-  export CR_PASS="$(openssl rand -base64 18 | tr -d '/+=' | head -c 20)"
+  # Bawaan awal admin/admin (keputusan operator: memudahkan pemasangan
+  # pertama; GANTI setelah instalasi — edit file ini lalu jalankan ulang
+  # import, atau edit provision tr069-only di Admin -> Provisions).
+  export ACS_USER="admin"
+  export ACS_PASS="admin"
+  export CR_USER="admin"
+  export CR_PASS="admin"
   export INFORM_INTERVAL="300"
   mkdir -p /opt/genieacs
   cat > "$CRED_FILE" <<EOF
 # Kredensial TR-069 hasil import otomatis — SIMPAN FILE INI, jangan dibagikan.
+# Bawaan awal admin/admin: GANTI dengan nilai Anda sendiri setelah instalasi.
 # Nilai inilah yang terisi ke kolom TR-069 ONT oleh provision tr069-only.
 ACS_USER=$ACS_USER
 ACS_PASS=$ACS_PASS
