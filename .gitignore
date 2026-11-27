@@ -1,0 +1,4 @@
+*.log
+genieacs.env
+!genieacs.env.example
+.DS_Store
