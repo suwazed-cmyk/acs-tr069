@@ -62,6 +62,7 @@ async function main() {
     { _id: "tr069-only",       script: readProvision("tr069-only.js", repl) },
     { _id: "tr069-only-tr181", script: readProvision("tr069-only-tr181.js", repl) },
     { _id: "readonly-refresh", script: fs.readFileSync(path.join(ROOT, "provisions", "readonly-refresh.js"), "utf8") },
+    { _id: "enforce-inform",   script: readProvision("enforce-inform.js", repl) },
   ];
   for (const p of provisions)
     await db.collection("provisions").replaceOne({ _id: p._id }, p, { upsert: true });
@@ -80,7 +81,8 @@ async function main() {
       configurations: [{ type: "provision", name: "tr069-only", args: null }] },
     { _id: "readonly", weight: 10, channel: "readonly",
       events: {}, precondition: "",
-      configurations: [{ type: "provision", name: "readonly-refresh", args: null }] },
+      configurations: [{ type: "provision", name: "readonly-refresh", args: null },
+                       { type: "provision", name: "enforce-inform", args: null }] },
   ];
   for (const p of presets)
     await db.collection("presets").replaceOne({ _id: p._id }, p, { upsert: true });

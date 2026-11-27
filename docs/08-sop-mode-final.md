@@ -79,3 +79,20 @@ tetapkan — uji 1 ONT baru dulu sebelum mengunci untuk semua.
 | Setelah ganti kredensial, ONT berhenti lapor | Nilai di provision tidak sama dengan yang diharapkan server (autentikasi server sudah dikunci dgn nilai lain). Samakan, atau longgarkan autentikasi server |
 | Summon gagal tapi inform berkala jalan | Alamat Connection Request ONT tidak terjangkau dari server (NAT/VLAN) atau CR password belum sinkron. Cek `ManagementServer.ConnectionRequestURL` di tab Parameters |
 | Setting PPPoE/WiFi berubah sendiri | Ada provision otomatis lain yang masih aktif — lihat langkah A.5 |
+
+## Penegakan interval inform (enforce-inform)
+
+Update perilaku: selain pengisian sekali saat bootstrap oleh
+`tr069-only`, dua kolom `PeriodicInformEnable` dan
+`PeriodicInformInterval` kini **ditegakkan di setiap session** oleh
+provision `enforce-inform` (terpasang di preset `readonly`). Bila
+interval sebuah ONT diubah manual atau warisan ACS lama (mis. 1200),
+ACS mengembalikannya ke interval standar (bawaan 300, env
+`GENIEACS_IMPORT_INTERVAL`) pada inform berikutnya — tanpa menyentuh
+setting lain apa pun. Ini pengecualian yang sama dengan kolom TR-069
+lainnya: hanya keluarga ManagementServer yang boleh diisi/dijaga ACS.
+Jendela status Online di UI dihitung importer dari interval yang sama
+(2x interval + 60), jadi koreksi interval dan penilaian status tidak
+pernah selisih. ONT yang informnya mati total tetap perlu disentuh
+sekali (Summon/reboot) sebelum bisa ditegakkan, karena ACS hanya bisa
+mengoreksi saat ada session.
