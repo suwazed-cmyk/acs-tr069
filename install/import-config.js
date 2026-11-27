@@ -94,6 +94,23 @@ async function main() {
   // sekali (di sanalah autoconfig mereka berada) — yang dipakai di repo ini
   // tetap tr069-only (bootstrap, TR-069 saja) + readonly-refresh.
   const gacsConfig = JSON.parse(fs.readFileSync(path.join(ROOT, "install", "gacs-config.json"), "utf8"));
+  // Aturan otomatis jendela status Online: jendela di sisi ACS HARUS lebih
+  // besar dari interval inform di sisi ONT, kalau tidak ONT sehat tampil
+  // Offline bergiliran (paket GACS asli memakai jendela 220 dtk untuk
+  // interval 200 dtk mereka). Di sini jendela dihitung dari INTERVAL yang
+  // sama dengan yang disuntikkan ke provision: 2x interval + 60 dtk, jadi
+  // mengubah interval di satu tempat (env GENIEACS_IMPORT_INTERVAL)
+  // menyesuaikan kedua sisi sekaligus dan keduanya tidak bisa lagi selisih.
+  const ONLINE_WINDOW = INTERVAL * 2 + 60;
+  for (const c of gacsConfig) {
+    if (c._id === "cwmp.deviceOnlineThreshold")
+      c.value = String(ONLINE_WINDOW * 1000);
+    else if (c._id === "ui.overview.charts.online.slices.1_onlineNow.filter")
+      c.value = `Events.Inform > NOW() - ${ONLINE_WINDOW} * 1000`;
+    else if (c._id === "ui.overview.charts.online.slices.2_past5m.filter")
+      c.value = `Events.Inform < (NOW() - ${ONLINE_WINDOW} * 1000) AND Events.Inform > (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)`;
+  }
+  console.log(`jendela status Online otomatis: ${ONLINE_WINDOW} dtk (2x interval inform ${INTERVAL} dtk + 60)`);
   for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
   console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
