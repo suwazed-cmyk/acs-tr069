@@ -48,7 +48,7 @@ declare("VirtualParameters.pppoePassword", {path: hourly, value: hourly});
 declare("VirtualParameters.pppoeUsername", {path: hourly, value: hourly});
 declare("VirtualParameters.pppoeUsername2", {path: hourly, value: hourly});
 declare("VirtualParameters.getponmode", {path: minutes, value: minutes});
-declare("VirtualParameters.PonMac", {path: daily, value: daily});
+declare("VirtualParameters.PonMac", {path: hourly, value: hourly});
 declare("VirtualParameters.getSerialNumber", {path: daily, value: daily});
 
 // --- Virtual parameter repo ini (dipakai panel modern) ---

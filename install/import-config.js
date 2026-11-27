@@ -111,6 +111,13 @@ async function main() {
       c.value = `Events.Inform > NOW() - ${ONLINE_WINDOW} * 1000`;
     else if (c._id === "ui.overview.charts.online.slices.2_past5m.filter")
       c.value = `Events.Inform < (NOW() - ${ONLINE_WINDOW} * 1000) AND Events.Inform > (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)`;
+    // Kolom "Mac" GACS menunjuk langsung MAC WANPPPConnection.1 milik
+    // WANConnectionDevice.1 — di armada ini layanan bridge yang MAC-nya
+    // dilaporkan 00:00:00:00:00:00 oleh firmware FiberHome, sehingga
+    // kolom berisi MAC nol/kosong. Arahkan ke VP PonMac versi perbaikan
+    // (validasi format + tolak MAC nol + sumber DeviceInfo.MACAddress).
+    else if (c._id === "ui.index.13.parameter")
+      c.value = "VirtualParameters.PonMac";
   }
   console.log(`jendela status Online otomatis: ${ONLINE_WINDOW} dtk (2x interval inform ${INTERVAL} dtk + 60)`);
   for (const c of gacsConfig)
