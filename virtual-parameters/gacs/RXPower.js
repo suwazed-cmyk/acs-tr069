@@ -1,104 +1,45 @@
 // Get RXPower
+// Diperbaiki dari versi GACS: versi asli memakai rantai else-if yang berhenti
+// di jalur pertama yang ADA, walau nilainya tidak bisa dipakai (mis. string
+// "-21.079054  dBm" dari X_CT-COM_GponInterfaceConfig gagal dibandingkan
+// sebagai angka -> NaN -> hasil akhir "N/A", padahal jalur lain berisi nilai
+// yang benar). Versi ini memilah angka dari nilai mentah (parseFloat tahan
+// akhiran satuan " dBm") dan melanjutkan ke jalur berikutnya bila nilai di
+// jalur sebelumnya 0 / kosong / bukan angka.
+const candidates = [
+  "InternetGatewayDevice.WANDevice.*.X_ZTE-COM_WANPONInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CMCC_EponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CMCC_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CT-COM_EponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CT-COM_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CU_WANEPONInterfaceConfig.OpticalTransceiver.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_GponInterafceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_FH_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.X_ALU_OntOpticalParam.RXPower",
+  "InternetGatewayDevice.DeviceInfo.XponInterface.RXPower"
+];
+
 let m = "N/A";
-let db = "";
-let zte = declare("InternetGatewayDevice.WANDevice.*.X_ZTE-COM_WANPONInterfaceConfig.RXPower", {value: Date.now()});
-let huawei = declare("InternetGatewayDevice.WANDevice.*.X_GponInterafceConfig.RXPower", {value: Date.now()});
-let fiberhome = declare("InternetGatewayDevice.WANDevice.*.X_FH_GponInterfaceConfig.RXPower", {value: Date.now()});
-let ztecmcc = declare("InternetGatewayDevice.WANDevice.*.X_CMCC_EponInterfaceConfig.RXPower" , {value: Date.now()});
-let ztecmcg = declare("InternetGatewayDevice.WANDevice.*.X_CMCC_GponInterfaceConfig.RXPower" , {value: Date.now()});
-let gm220se = declare("InternetGatewayDevice.WANDevice.*.X_CT-COM_EponInterfaceConfig.RXPower" , {value: Date.now()});
-let gm220sg = declare("InternetGatewayDevice.WANDevice.*.X_CT-COM_GponInterfaceConfig.RXPower" , {value: Date.now()});
-let f477v2 = declare("InternetGatewayDevice.WANDevice.*.X_CU_WANEPONInterfaceConfig.OpticalTransceiver.RXPower"	, {value: Date.now()});
-let nokia = declare("InternetGatewayDevice.X_ALU_OntOpticalParam.RXPower" , {value: Date.now()});
-	
-if (zte.size) {
-   let zteval = zte.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
+
+for (const path of candidates) {
+  if (m !== "N/A") break;
+  const found = declare(path, {value: Date.now()});
+  if (!found.size) continue;
+  for (const p of found) {
+    const raw = p.value && p.value[0];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const num = typeof raw === "number" ? raw : parseFloat(String(raw));
+    if (isNaN(num) || num === 0) continue;
+    if (num < 0) {
+      // Sudah dalam dBm
+      m = Math.round(num * 100) / 100;
+    } else {
+      // Nilai mentah (satuan 1e-7 W ala ZTE) -> konversi ke dBm
+      const db = 30 + Math.log10(num * Math.pow(10, -7)) * 10;
+      m = Math.ceil(db * 100) / 100;
     }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (ztecmcc.size) {
-   let zteval = ztecmcc.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
-    }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (ztecmcg.size) {
-   let zteval = ztecmcg.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
-    }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (gm220se.size) {
-   let zteval = gm220se.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
-    }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (gm220sg.size) {
-   let zteval = gm220sg.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
-    }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (f477v2.size) {
-   let zteval = f477v2.value[0]
-   if (zteval < 0) {
-      m = zteval;
-      
-    }
-    else if (zteval > 0) {
-      db = 30 + (Math.log10((zteval * (Math.pow(10,-7))))*10);
-	  m = Math.ceil(db * 100) / 100;
-    }
-}
-else if (huawei.size) {
-  for (let p of huawei) {
-    if (p.value[0]) {
-      m = p.value[0];
-      break;
-    }
+    break;
   }
 }
-else if (fiberhome.size) {
-  for (let p of fiberhome) {
-    if (p.value[0]) {
-      m = p.value[0];
-      break;
-    }
-  }
-}
-else if (nokia.size) {
-  for (let p of nokia) {
-    if (p.value[0]) {
-      m = p.value[0];
-      break;
-    }
-  }
-}
+
 return {writable: false, value: [m, "xsd:string"]};
