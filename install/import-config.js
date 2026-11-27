@@ -120,12 +120,24 @@ async function main() {
       c.value = "VirtualParameters.PonMac";
   }
   console.log(`jendela status Online otomatis: ${ONLINE_WINDOW} dtk (2x interval inform ${INTERVAL} dtk + 60)`);
+  // Kolom TX tambahan (slot 17, setelah kolom terakhir GACS): daya
+  // pancar ONT dari VP TXPower repo ini — pasangan kolom RX (slot 7),
+  // supaya diagnosa optik dua arah terlihat berdampingan di daftar
+  // perangkat. Tanpa komponen overview-dot (tidak ada chart TX).
+  // Disetujui user 2026-11-28.
+  gacsConfig.push(
+    { _id: "ui.index.17.label", value: "'TX'" },
+    { _id: "ui.index.17.parameter", value: "VirtualParameters.TXPower" },
+    { _id: "ui.index.17.type", value: "'container'" },
+    { _id: "ui.index.17.components.0.type", value: "'parameter'" },
+  );
   for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
   console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
 
-  // Virtual parameter GACS (19) — semuanya read-only (declare saja) dan
-  // teruji di ONT campuran merek Indonesia, termasuk RXPower multi-vendor.
+  // Virtual parameter GACS (19) + TXPower tambahan repo ini = 20 berkas —
+  // semuanya read-only (declare saja) dan teruji di ONT campuran merek
+  // Indonesia, termasuk RXPower/TXPower multi-vendor.
   const gacsVpDir = path.join(ROOT, "virtual-parameters", "gacs");
   const gacsVps = fs.readdirSync(gacsVpDir).filter(f => f.endsWith(".js"));
   for (const file of gacsVps) {
