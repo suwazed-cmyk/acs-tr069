@@ -1,18 +1,52 @@
 // Provision: readonly-refresh — mode manual / baca saja.
-// Semua declare di sini TANPA {value: ...}, artinya GenieACS hanya MEMBACA
-// nilai terbaru dari ONT (refresh), tidak pernah menulis/mengubah apa pun.
+//
+// Pola declare meniru provision `default` GACS yang sudah teruji, DENGAN
+// SATU PERBEDAAN PENTING: di sini TIDAK ADA argumen ketiga {value: ...}
+// pada declare mana pun, jadi GenieACS hanya MEMBACA (refresh) nilai dari
+// ONT dan TIDAK PERNAH menulis/mengubah apa pun. Semua declare memakai
+// pasangan {path, value} dengan jendela cache (Date.now(interval) ala
+// GenieACS) — pola {path} saja / wildcard terbukti tidak memicu GenieACS
+// mengambil nilai & menghitung virtual parameter.
+//
 // Perubahan konfigurasi hanya terjadi bila admin mengedit parameter
-// secara manual di UI GenieACS (Devices -> parameter -> edit) atau via task NBI.
-declare("InternetGatewayDevice.DeviceInfo.*", {path: Date.now()});
-declare("InternetGatewayDevice.ManagementServer.*", {path: Date.now()});
-declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*", {path: Date.now()});
-declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*", {path: Date.now()});
-declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*", {path: Date.now()});
-declare("InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.*", {path: Date.now()});
-declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: Date.now()});
-declare("Device.DeviceInfo.*", {path: Date.now()});
-declare("Device.ManagementServer.*", {path: Date.now()});
-// Virtual parameter (termasuk set GACS: RXPower, gettemp, pppoeIP, dll.)
-// dievaluasi saat session — declare di sini hanya memicu perhitungan &
-// pembacaan nilai dasarnya, tetap tanpa menulis apa pun ke ONT.
-declare("VirtualParameters.*", {path: Date.now()});
+// secara manual di UI GenieACS atau via task NBI.
+
+const daily = Date.now(86400000);
+const hourly = Date.now(3600000);
+const minutes = Date.now(60000);
+
+// --- Parameter dasar ONT (TR-098) ---
+declare("InternetGatewayDevice.DeviceInfo.*", {path: daily, value: daily});
+declare("InternetGatewayDevice.ManagementServer.*", {path: daily, value: daily});
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.*", {path: daily, value: daily});
+declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: minutes, value: minutes});
+
+// --- Parameter dasar ONT (TR-181, seperlunya) ---
+declare("Device.DeviceInfo.*", {path: daily, value: daily});
+declare("Device.ManagementServer.*", {path: daily, value: daily});
+
+// --- Virtual parameter GACS: dinyatakan SATU PER SATU (bukan wildcard)
+//     agar script VP-nya dievaluasi GenieACS pada session ini. ---
+declare("VirtualParameters.RXPower", {path: minutes, value: minutes});
+declare("VirtualParameters.gettemp", {path: minutes, value: minutes});
+declare("VirtualParameters.activedevices", {path: minutes, value: minutes});
+declare("VirtualParameters.pppoeIP", {path: minutes, value: minutes});
+declare("VirtualParameters.getdeviceuptime", {path: minutes, value: minutes});
+declare("VirtualParameters.getpppuptime", {path: minutes, value: minutes});
+declare("VirtualParameters.IPTR069", {path: hourly, value: hourly});
+declare("VirtualParameters.WlanPassword", {path: hourly, value: hourly});
+declare("VirtualParameters.pppoeMac", {path: hourly, value: hourly});
+declare("VirtualParameters.pppoePassword", {path: hourly, value: hourly});
+declare("VirtualParameters.pppoeUsername", {path: hourly, value: hourly});
+declare("VirtualParameters.pppoeUsername2", {path: hourly, value: hourly});
+declare("VirtualParameters.getponmode", {path: daily, value: daily});
+declare("VirtualParameters.PonMac", {path: daily, value: daily});
+declare("VirtualParameters.getSerialNumber", {path: daily, value: daily});
+
+// --- Virtual parameter repo ini (dipakai panel modern) ---
+declare("VirtualParameters.PPPoEUsername", {path: hourly, value: hourly});
+declare("VirtualParameters.WANIPAddress", {path: minutes, value: minutes});
+declare("VirtualParameters.SSID", {path: hourly, value: hourly});
