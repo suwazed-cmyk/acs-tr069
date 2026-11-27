@@ -3,8 +3,8 @@
 // pertama dan langsung jatuh ke "Ethernet" bila isinya bukan PON. Sebagian
 // firmware (mis. FD514GD-R460) melaporkan WANAccessType = "Ethernet" pada
 // satu-satunya WANDevice padahal ONT GPON. Versi ini memeriksa semua instance
-// WANAccessType, lalu X_HW_UpPortMode (Huawei), lalu keberadaan objek
-// konfigurasi antarmuka PON per vendor sebagai bukti mode.
+// WANAccessType, lalu X_HW_UpPortMode (Huawei), lalu keberadaan parameter
+// antarmuka PON per vendor sebagai bukti mode.
 let pon = "";
 
 function classify(text) {
@@ -38,24 +38,26 @@ if (!pon) {
   if (upPort.size) pon = classify(upPort.value && upPort.value[0]);
 }
 
-// 3) Keberadaan objek antarmuka PON per vendor
-const gponObjects = [
-  "InternetGatewayDevice.WANDevice.*.X_CT-COM_GponInterfaceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_FH_GponInterfaceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_GponInterafceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_CMCC_GponInterfaceConfig",
-  "InternetGatewayDevice.DeviceInfo.XponInterface",
-  "InternetGatewayDevice.X_ALU_OntOpticalParam"
+// 3) Keberadaan parameter daun antarmuka PON per vendor. Sengaja memakai
+// parameter daun (RXPower), bukan objek induknya: declare() pada jalur
+// objek tidak selalu menghasilkan size > 0 di GenieACS, sedangkan jalur
+// daun pasti terhitung bila parameternya ada (terbukti di VP RXPower).
+const gponLeaves = [
+  "InternetGatewayDevice.WANDevice.*.X_CT-COM_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_FH_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_GponInterafceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CMCC_GponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.X_ALU_OntOpticalParam.RXPower",
+  "InternetGatewayDevice.DeviceInfo.XponInterface.RXPower"
 ];
-const eponObjects = [
-  "InternetGatewayDevice.WANDevice.*.X_CT-COM_EponInterfaceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_CMCC_EponInterfaceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_CU_WANEPONInterfaceConfig",
-  "InternetGatewayDevice.WANDevice.*.X_CU_WANPONInterfaceConfig"
+const eponLeaves = [
+  "InternetGatewayDevice.WANDevice.*.X_CT-COM_EponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CMCC_EponInterfaceConfig.RXPower",
+  "InternetGatewayDevice.WANDevice.*.X_CU_WANEPONInterfaceConfig.OpticalTransceiver.RXPower"
 ];
 
 if (!pon) {
-  for (const path of gponObjects) {
+  for (const path of gponLeaves) {
     if (declare(path, {value: Date.now()}).size) {
       pon = "GPON";
       break;
@@ -63,7 +65,7 @@ if (!pon) {
   }
 }
 if (!pon) {
-  for (const path of eponObjects) {
+  for (const path of eponLeaves) {
     if (declare(path, {value: Date.now()}).size) {
       pon = "EPON";
       break;
