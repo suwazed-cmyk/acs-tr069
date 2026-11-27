@@ -1,48 +1,46 @@
-// pppoe User (index page)
-let result = '';
-
-if ("value" in args[1]) {
-    result = args[1].value[0];
+// pppoe User (index page) — versi perbaikan dari GACS.
+//
+// Versi GACS asli kosong di hampir semua armada FiberHome walau
+// Username koneksi routed ada di cache: logika lewati-bridge-nya
+// membaca ConnectionType lewat properti .value pada hasil declare
+// (tidak andal di sandbox GenieACS) di tengah loop berurutan CD.1..5,
+// sehingga evaluasi VP kerap berhenti/fault sebelum mencapai koneksi
+// routed di CD.3. pppoeIP lolos hanya karena string pembandingnya
+// 'bridge' tidak pernah cocok dengan nilai asli 'PPPoE_Bridged'.
+//
+// Versi ini memakai pola yang terbukti di armada ini (lihat PonMac):
+// satu declare wildcard untuk semua Username + satu untuk semua
+// ConnectionType, lalu pilih:
+//   lintasan 1: Username terisi dari koneksi BUKAN PPPoE_Bridged
+//               (koneksi routed — identitas pelanggan yang benar);
+//   lintasan 2: Username terisi pertama dari koneksi mana pun
+//               (sebagian FiberHome menyimpan username juga di
+//               konfigurasi koneksi bridge-nya; itu tetap identitas
+//               pelanggan yang benar dan lebih baik daripada kosong).
+// Unit bridge murni yang ONT-nya memang tidak menyimpan username
+// (mis. ZTE dengan PPPoE di router pelanggan) tetap kosong — itu
+// data asli, bukan bug.
+let types = {};
+let typeRes = declare("InternetGatewayDevice.WANDevice.1.WANConnectionDevice.*.WANPPPConnection.*.ConnectionType", {value: Date.now()});
+if (typeRes && typeRes.size) {
+  for (let p of typeRes) {
+    if (p.value) types[p.path.replace(/\.ConnectionType$/, "")] = p.value[0];
+  }
 }
 
-if (result === '') {
-    let keys = [
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username',
-        'InternetGatewayDevice.WANDevice.*.WANConnectionDevice.1.WANPPPConnection.2.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.2.WANPPPConnection.1.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.2.WANPPPConnection.2.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.3.WANPPPConnection.1.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.3.WANPPPConnection.2.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.4.WANPPPConnection.1.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.4.WANPPPConnection.2.Username',
-        'InternetGatewayDevice.WANDevice.1.WANConnectionDevice.5.WANPPPConnection.1.Username',
-        'InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.Username',
-    ];
-
-    result = getParameterValue(keys);
-}
-
-log("pppoeIP: " + result);
-return {writable: false, value: [result, "xsd:string"]};
-
-function getParameterValue(keys) {
-    for (let key of keys) {
-        if (key.includes('WANPPPConnection.1.Username')) {
-            let connectionTypeKey = key.replace('Username', 'ConnectionType');
-            let connectionType = declare(connectionTypeKey, {value: Date.now()});
-            if (connectionType.size && connectionType.value[0] === 'PPPoE_Bridged') {
-                continue;
-            }
-        }
-
-        let d = declare(key, {path: Date.now() - (120 * 1000), value: Date.now()});
-
-        for (let item of d) {
-            if (item.value && item.value[0] && item.value[0] !== '') {
-                return item.value[0];
-            }
-        }
+let firstAny = "";
+let firstRouted = "";
+let userRes = declare("InternetGatewayDevice.WANDevice.1.WANConnectionDevice.*.WANPPPConnection.*.Username", {value: Date.now()});
+if (userRes && userRes.size) {
+  for (let p of userRes) {
+    if (!p.value || !p.value[0]) continue;
+    if (!firstAny) firstAny = p.value[0];
+    let prefix = p.path.replace(/\.Username$/, "");
+    if (types[prefix] !== "PPPoE_Bridged") {
+      firstRouted = p.value[0];
+      break;
     }
-
-    return '';
+  }
 }
+
+return {writable: false, value: [firstRouted || firstAny, "xsd:string"]};
