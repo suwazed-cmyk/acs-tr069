@@ -18,9 +18,14 @@ const minutes = Date.now(60000);
 // --- Parameter dasar ONT (TR-098) ---
 declare("InternetGatewayDevice.DeviceInfo.*", {path: daily, value: daily});
 declare("InternetGatewayDevice.ManagementServer.*", {path: daily, value: daily});
-declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*", {path: hourly, value: hourly});
-declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*", {path: hourly, value: hourly});
-declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*.*", {path: hourly, value: hourly});
+// Pola diakhiri *.* (level daun), BUKAN * (level instance): declare pada
+// level instance tidak mengambil parameter daun instance lain — terbukti
+// di lapangan, SSID WLANConfiguration.2-8 tidak pernah masuk cache
+// sehingga halaman detail menampilkan baris kosong, padahal ONT
+// mengekspos kedelapan instance.
+declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*.*", {path: hourly, value: hourly});
 declare("InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.*", {path: daily, value: daily});
 declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: minutes, value: minutes});
 
