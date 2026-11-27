@@ -35,8 +35,15 @@ declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection
 // sehingga halaman detail menampilkan baris kosong, padahal ONT
 // mengekspos kedelapan instance.
 declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*.*", {path: hourly, value: hourly});
+// Sub-objek AssociatedDevice (tabel "Wifi Connected SSIDn" di halaman
+// detail): objek + daunnya harus dideclare eksplisit, kalau tidak
+// tabelnya "No instances" walau SSID-LIST menunjukkan ada perangkat
+// terhubung (jumlahnya dari WLAN_AssociatedDeviceNumberOfEntries).
+declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*.AssociatedDevice", {path: hourly});
+declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*.AssociatedDevice.*.*", {path: hourly, value: hourly});
 declare("InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.*", {path: daily, value: daily});
-declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: minutes, value: minutes});
+declare("InternetGatewayDevice.LANDevice.1.Hosts.Host", {path: minutes});
+declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*.*", {path: minutes, value: minutes});
 
 // --- Parameter dasar ONT (TR-181, seperlunya) ---
 declare("Device.DeviceInfo.*", {path: daily, value: daily});
