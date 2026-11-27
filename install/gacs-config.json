@@ -41,7 +41,7 @@
 },
 {
 "_id": "ui.overview.charts.online.slices.1_onlineNow.filter",
-"value": "Events.Inform > NOW() - 220 * 1000"
+"value": "Events.Inform > NOW() - 660 * 1000"
 },
 {
 "_id": "ui.filters.1.label",
@@ -225,7 +225,7 @@
 },
 {
 "_id": "cwmp.deviceOnlineThreshold",
-"value": "30000"
+"value": "660000"
 },
 {
 "_id": "ui.device.3.components.0.type",
@@ -329,7 +329,7 @@
 },
 {
 "_id": "ui.overview.charts.online.slices.2_past5m.filter",
-"value": "Events.Inform < (NOW() - 220 * 1000) AND Events.Inform > (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)"
+"value": "Events.Inform < (NOW() - 660 * 1000) AND Events.Inform > (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)"
 },
 {
 "_id": "ui.overview.charts.online.slices.2_past5m.label",
