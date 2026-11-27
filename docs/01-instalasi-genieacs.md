@@ -72,8 +72,9 @@ GENIEACS_UI_ACCESS_LOG_FILE=/var/log/genieacs/genieacs-ui-access.log
 GENIEACS_DEBUG_FILE=/var/log/genieacs/genieacs-debug.yaml
 NODE_OPTIONS=--enable-source-maps
 GENIEACS_EXT_DIR=/opt/genieacs/ext
-# Wajib bila UI/NBI diakses dari mesin lain dan versi GenieACS Anda memintanya:
-# GENIEACS_UI_JWT_SECRET=isi-string-acak-panjang-di-sini
+# WAJIB untuk login UI di v1.2.16 — tanpa ini muncul banner "UI_JWT_SECRET is not set"
+# dan login gagal. install.sh repo ini mengisinya otomatis dengan nilai acak.
+GENIEACS_UI_JWT_SECRET=isi-string-acak-panjang-di-sini
 ```
 
 ## 6. Unit systemd (4 service)

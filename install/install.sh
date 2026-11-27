@@ -40,7 +40,13 @@ id genieacs &>/dev/null || useradd --system --no-create-home --user-group geniea
 mkdir -p /opt/genieacs/ext /var/log/genieacs
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
-cp "$SCRIPT_DIR/genieacs.env.example" /opt/genieacs/genieacs.env
+[[ -f /opt/genieacs/genieacs.env ]] || cp "$SCRIPT_DIR/genieacs.env.example" /opt/genieacs/genieacs.env
+# GENIEACS_UI_JWT_SECRET wajib diisi agar login UI bekerja (v1.2.16) — buat acak otomatis bila belum ada.
+if ! grep -q '^GENIEACS_UI_JWT_SECRET=.\{16,\}' /opt/genieacs/genieacs.env; then
+  JWT_SECRET="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 48)"
+  sed -i '/^#\?GENIEACS_UI_JWT_SECRET=/d' /opt/genieacs/genieacs.env
+  echo "GENIEACS_UI_JWT_SECRET=${JWT_SECRET}" >> /opt/genieacs/genieacs.env
+fi
 chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 
 echo "==> Unit systemd"
