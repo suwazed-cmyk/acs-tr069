@@ -25,6 +25,7 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 | [offline/](offline/) | Pembuat & pemasang paket offline GenieACS v1.2.16 (mirror/source + aplikasi siap jalan) |
 | [docs/09-mirror-dan-offline.md](docs/09-mirror-dan-offline.md) | Strategi mirror & cadangan offline GenieACS |
 | [docs/10-ui-resmi-kolom-filter.md](docs/10-ui-resmi-kolom-filter.md) | Kustomisasi aman UI resmi: kolom & filter halaman Devices |
+| [docs/11-basis-gacs-tanpa-autoconfig.md](docs/11-basis-gacs-tanpa-autoconfig.md) | Basis parameter GACS tanpa autoconfig: yang diambil & yang dibuang |
 
 ## Instalasi — cukup SATU perintah, tanpa konfirmasi
 
@@ -44,8 +45,10 @@ sampai selesai:
    preset bootstrap + readonly, 3 virtual parameter. Kredensial TR-069
    dibuat acak kuat, tersimpan di `/opt/genieacs/TR069-CREDENTIALS.txt`
    (hanya root).
-3. UI resmi GenieACS langsung terrapikan kolom & filternya (kustomisasi
-   resmi `ui.*` yang aman — lihat [docs/10](docs/10-ui-resmi-kolom-filter.md)).
+3. UI resmi GenieACS langsung terisi konfigurasi lengkap berbasis paket
+   komunitas **GACS** (kolom Devices incl. RX power & suhu, filter, halaman
+   device & overview) — **tanpa autoconfig GACS**: provision/preset tetap
+   mode final repo ini. Lihat [docs/11](docs/11-basis-gacs-tanpa-autoconfig.md).
 
 Setelah selesai:
 

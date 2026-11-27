@@ -10,3 +10,9 @@ declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection
 declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*", {path: Date.now()});
 declare("InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.*", {path: Date.now()});
 declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: Date.now()});
+declare("Device.DeviceInfo.*", {path: Date.now()});
+declare("Device.ManagementServer.*", {path: Date.now()});
+// Virtual parameter (termasuk set GACS: RXPower, gettemp, pppoeIP, dll.)
+// dievaluasi saat session — declare di sini hanya memicu perhitungan &
+// pembacaan nilai dasarnya, tetap tanpa menulis apa pun ke ONT.
+declare("VirtualParameters.*", {path: Date.now()});

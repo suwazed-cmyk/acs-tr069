@@ -1,5 +1,11 @@
 # Kustomisasi UI Resmi — Kolom & Filter (Cara Aman)
 
+> **Pembaruan:** konfigurasi UI tulisan tangan di dokumen ini sudah
+> digantikan set UI lengkap berbasis GACS (termasuk seksi `ui.device` &
+> `ui.overview`) — lihat [docs/11](11-basis-gacs-tanpa-autoconfig.md).
+> Prinsip amannya tetap sama: hanya konfigurasi `ui.*`, tanpa mengubah
+> file GenieACS.
+
 UI resmi GenieACS (port 3000) dikustomisasi **hanya** lewat konfigurasi
 `ui.*` di database — mekanisme resmi yang memang disediakan GenieACS
 (skema mengikuti bawaan v1.2 di `lib/init.ts`). Tidak ada file GenieACS

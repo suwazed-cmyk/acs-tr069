@@ -87,64 +87,27 @@ async function main() {
   console.log(`presets terpasang: ${presets.map(p => p._id).join(", ")}`);
   console.log("Catatan: provision tr069-only-tr181 terpasang TANPA preset (agar tidak jalan di ONT TR-098). Bila Anda punya ONT TR-181, buat preset bootstrap untuknya manual di UI — lihat presets/presets-mode-manual.md.");
 
-  // --- Kustomisasi UI RESMI (aman): kolom tabel device + filter pencarian ---
-  // Skema mengikuti bawaan GenieACS v1.2 (lib/init.ts): config ui.index.* dan
-  // ui.filters.*. Hanya tampilan — tidak mengubah data atau perilaku ACS.
-  const uiConfig = [
-    // Kolom halaman Devices
-    { _id: "ui.index.0.type", value: "'device-link'" },
-    { _id: "ui.index.0.label", value: "'Serial Number'" },
-    { _id: "ui.index.0.parameter", value: "DeviceID.SerialNumber" },
-    { _id: "ui.index.0.components.0.type", value: "'parameter'" },
-    { _id: "ui.index.1.label", value: "'Merek'" },
-    { _id: "ui.index.1.parameter", value: "DeviceID.Manufacturer" },
-    { _id: "ui.index.2.label", value: "'Product Class'" },
-    { _id: "ui.index.2.parameter", value: "DeviceID.ProductClass" },
-    { _id: "ui.index.3.label", value: "'IP WAN'" },
-    { _id: "ui.index.3.parameter", value: "VirtualParameters.WANIPAddress" },
-    { _id: "ui.index.4.label", value: "'SSID'" },
-    { _id: "ui.index.4.parameter", value: "VirtualParameters.SSID" },
-    { _id: "ui.index.5.label", value: "'User PPPoE'" },
-    { _id: "ui.index.5.parameter", value: "VirtualParameters.PPPoEUsername" },
-    { _id: "ui.index.6.label", value: "'Firmware'" },
-    { _id: "ui.index.6.parameter", value: "InternetGatewayDevice.DeviceInfo.SoftwareVersion" },
-    { _id: "ui.index.7.type", value: "'container'" },
-    { _id: "ui.index.7.label", value: "'Inform Terakhir'" },
-    { _id: "ui.index.7.element", value: "'span.inform'" },
-    { _id: "ui.index.7.parameter", value: "DATE_STRING(Events.Inform)" },
-    { _id: "ui.index.7.components.0.type", value: "'parameter'" },
-    { _id: "ui.index.7.components.1.chart", value: "'online'" },
-    { _id: "ui.index.7.components.1.type", value: "'overview-dot'" },
-    { _id: "ui.index.8.type", value: "'tags'" },
-    { _id: "ui.index.8.label", value: "'Tags'" },
-    { _id: "ui.index.8.parameter", value: "Tags" },
-    { _id: "ui.index.8.unsortable", value: "true" },
-    { _id: "ui.index.8.writable", value: "false" },
-    // Filter pencarian di halaman Devices
-    { _id: "ui.filters.0.label", value: "'Serial number'" },
-    { _id: "ui.filters.0.parameter", value: "DeviceID.SerialNumber" },
-    { _id: "ui.filters.0.type", value: "'string'" },
-    { _id: "ui.filters.1.label", value: "'Product class'" },
-    { _id: "ui.filters.1.parameter", value: "DeviceID.ProductClass" },
-    { _id: "ui.filters.1.type", value: "'string'" },
-    { _id: "ui.filters.2.label", value: "'Merek'" },
-    { _id: "ui.filters.2.parameter", value: "DeviceID.Manufacturer" },
-    { _id: "ui.filters.2.type", value: "'string'" },
-    { _id: "ui.filters.3.label", value: "'Tag'" },
-    { _id: "ui.filters.3.type", value: "'tag'" },
-    { _id: "ui.filters.4.label", value: "'IP WAN'" },
-    { _id: "ui.filters.4.parameter", value: "VirtualParameters.WANIPAddress" },
-    { _id: "ui.filters.4.type", value: "'string'" },
-    { _id: "ui.filters.5.label", value: "'SSID'" },
-    { _id: "ui.filters.5.parameter", value: "VirtualParameters.SSID" },
-    { _id: "ui.filters.5.type", value: "'string'" },
-    { _id: "ui.filters.6.label", value: "'User PPPoE'" },
-    { _id: "ui.filters.6.parameter", value: "VirtualParameters.PPPoEUsername" },
-    { _id: "ui.filters.6.type", value: "'string'" },
-  ];
-  for (const c of uiConfig)
+  // --- Konfigurasi UI RESMI berbasis GACS (safrinnetwork) TANPA autoconfig ---
+  // Seluruh entri config (ui.index/ui.filters/ui.device/ui.overview + cwmp)
+  // diambil dari paket GACS yang sudah teruji lapangan, disimpan sebagai
+  // install/gacs-config.json. Provision & preset GACS TIDAK dipakai sama
+  // sekali (di sanalah autoconfig mereka berada) — yang dipakai di repo ini
+  // tetap tr069-only (bootstrap, TR-069 saja) + readonly-refresh.
+  const gacsConfig = JSON.parse(fs.readFileSync(path.join(ROOT, "install", "gacs-config.json"), "utf8"));
+  for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
-  console.log(`config UI resmi terpasang: ${uiConfig.length} entri (kolom ui.index + filter ui.filters)`);
+  console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
+
+  // Virtual parameter GACS (19) — semuanya read-only (declare saja) dan
+  // teruji di ONT campuran merek Indonesia, termasuk RXPower multi-vendor.
+  const gacsVpDir = path.join(ROOT, "virtual-parameters", "gacs");
+  const gacsVps = fs.readdirSync(gacsVpDir).filter(f => f.endsWith(".js"));
+  for (const file of gacsVps) {
+    const name = file.replace(/\.js$/, "");
+    const script = fs.readFileSync(path.join(gacsVpDir, file), "utf8");
+    await db.collection("virtualParameters").replaceOne({ _id: name }, { _id: name, script }, { upsert: true });
+  }
+  console.log(`virtualParameters GACS terpasang: ${gacsVps.length}`);
 
   await client.close();
   console.log("Import selesai. Restart layanan GenieACS agar konfigurasi dimuat.");
