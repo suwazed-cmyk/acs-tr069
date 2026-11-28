@@ -161,13 +161,16 @@ async function main() {
     "ui.overview.charts.online.slices.2_past5m.label": "\"Offline\"",
     "ui.overview.charts.online.slices.2_past5m.color": "\"#EF4444\"",
     "ui.overview.charts.ont-type.label": "\"Merek Perangkat\"",
-    // Ketiga chart kini SATU grup (satu baris di halaman Overview,
-    // permintaan user 2026-11-28): grup 1_status menampung online +
-    // ont-type + devreg; grup 2_register dihapus seluruhnya (lihat
-    // HAPUS_OVERVIEW_PREFIX). Referensi charts.1/charts.2 grup 1 yang
-    // semula menunjuk chart terhapus kini diisi dua chart ini.
-    "ui.overview.groups.1_status.charts.1": "'ont-type'",
-    "ui.overview.groups.1_status.charts.2": "'devreg'",
+    // Enam chart dalam DUA grup (dua baris, tiga chart per baris —
+    // mengikuti gambar referensi user 2026-11-28): grup 1_status =
+    // online + pon + rxchart, grup 2_register = ont-type + devreg +
+    // suhu. Chart pon/rxchart/suhu adalah chart BARU versi repo ini
+    // (pengganti 'Access Type'/'PON Power'/'temp' GACS yang dibuang —
+    // khusus Optical RX, filter GACS rusak: rentang irisan tengah
+    // mustahil terisi dan labelnya terbalik, jadi dibuat ulang).
+    "ui.overview.groups.1_status.charts.1": "'pon'",
+    "ui.overview.groups.1_status.charts.2": "'rxchart'",
+    "ui.overview.groups.2_register.charts.2": "'suhu'",
     "ui.overview.charts.devreg.label": "\"Registrasi Perangkat\"",
     "ui.overview.charts.devreg.slices.2_hariini.label": "'Hari Ini'",
     "ui.overview.charts.devreg.slices.2_hariini.color": "\"#2563EB\"",
@@ -189,15 +192,16 @@ async function main() {
     "ui.overview.charts.ont-type.slices.3_Xpon.",
     "ui.overview.charts.ont-type.slices.4_TOTO.",
     "ui.overview.charts.ont-type.slices.6_Mikrotik.",
-    // Grup kedua Overview dihapus: ketiga chart pindah ke grup
-    // 1_status (satu baris). Irisan Merek versi penomoran lama juga
-    // dihapus — diganti set irisan baru urutan jumlah terbanyak
-    // (lihat doc tambahan di bawah).
-    "ui.overview.groups.2_register.",
+    // Irisan Merek versi penomoran lama (GACS maupun susunan
+    // 2026-11-28 pagi) dihapus — diganti set irisan lengkap tujuh
+    // merek di bawah.
     "ui.overview.charts.ont-type.slices.1_Huawei.",
     "ui.overview.charts.ont-type.slices.2_Fiberhome.",
     "ui.overview.charts.ont-type.slices.5_ZTE.",
     "ui.overview.charts.ont-type.slices.7_Other.",
+    "ui.overview.charts.ont-type.slices.2_Lainnya.",
+    "ui.overview.charts.ont-type.slices.3_Huawei.",
+    "ui.overview.charts.ont-type.slices.4_ZTE.",
   ];
   const HAPUS_OVERVIEW_ID = [];
   const idOverviewDihapus = gacsConfig
@@ -227,28 +231,77 @@ async function main() {
     { _id: "ui.overview.charts.devreg.slices.5_lama.label", value: "'> 30 Hari'" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
-    // Irisan chart Merek Perangkat dengan penomoran BARU mengikuti
-    // jumlah perangkat terbanyak di armada (permintaan user
-    // 2026-11-28): UI resmi menggambar irisan & legenda mengikuti
-    // urutan kunci irisan dan TIDAK punya pengurutan otomatis menurut
-    // jumlah, jadi urutannya ditetapkan di sini — FiberHome (17),
-    // Lainnya (2), Huawei (1), ZTE (0) per armada 2026-11-28. Bila
-    // komposisi armada berubah jauh, urutan ini perlu disesuaikan.
-    // Filter Lainnya meniadakan hanya tiga merek bernama (filter
-    // bawaan GACS meniadakan enam merek lama sehingga unit
-    // ZICG/Totolink/MikroTik tidak masuk irisan mana pun).
+    // Irisan chart Merek Perangkat: SEMUA merek seperti referensi
+    // GACS (permintaan user 2026-11-28) — FiberHome, Huawei, Xpon
+    // (ZICG), Totolink (ZIONCOM), ZTE, MikroTik, dan Lainnya sebagai
+    // irisan penutup (meniadakan keenam merek bernama; filter bawaan
+    // GACS untuk Other pada dasarnya sama, dipertahankan polanya).
+    // Urutan mengikuti jumlah armada saat ini (FiberHome terbanyak);
+    // UI resmi tidak punya pengurutan otomatis menurut jumlah.
     { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.label", value: "'FiberHome'" },
     { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.color", value: "\"#0EA5E9\"" },
     { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.filter", value: "DeviceID.Manufacturer = \"FiberHome\"" },
-    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.label", value: "'Lainnya'" },
-    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.color", value: "\"#CBD5E1\"" },
-    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.filter", value: "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZTE\"" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.label", value: "'Huawei'" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.color", value: "\"#2563EB\"" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.filter", value: "DeviceID.Manufacturer = \"Huawei Technologies Co., Ltd\" OR DeviceID.Manufacturer = \"EcomTech Technologies Co., Ltd\"" },
-    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.label", value: "'ZTE'" },
-    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.color", value: "\"#64748B\"" },
-    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.filter", value: "DeviceID.Manufacturer = \"ZTE\"" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Huawei.label", value: "'Huawei'" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Huawei.color", value: "\"#2563EB\"" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Huawei.filter", value: "DeviceID.Manufacturer = \"Huawei Technologies Co., Ltd\" OR DeviceID.Manufacturer = \"EcomTech Technologies Co., Ltd\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.label", value: "'Xpon'" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.color", value: "\"#F59E0B\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.filter", value: "DeviceID.Manufacturer = \"ZICG\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.label", value: "'Totolink'" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.color", value: "\"#6366F1\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.filter", value: "DeviceID.Manufacturer = \"ZIONCOM\"" },
+    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.label", value: "'ZTE'" },
+    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.color", value: "\"#64748B\"" },
+    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.filter", value: "DeviceID.Manufacturer = \"ZTE\"" },
+    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.label", value: "'MikroTik'" },
+    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.color", value: "\"#DC2626\"" },
+    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.filter", value: "DeviceID.Manufacturer = \"MikroTik\"" },
+    { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.label", value: "'Lainnya'" },
+    { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.color", value: "\"#CBD5E1\"" },
+    { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.filter", value: "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZICG\" AND DeviceID.Manufacturer <> \"ZIONCOM\" AND DeviceID.Manufacturer <> \"ZTE\" AND DeviceID.Manufacturer <> \"MikroTik\"" },
+    // Chart PON (pengganti 'Access Type' GACS; filter getponmode
+    // bawaan GACS sehat dan dipertahankan apa adanya).
+    { _id: "ui.overview.charts.pon.label", value: "'PON'" },
+    { _id: "ui.overview.charts.pon.slices.1_GPON.label", value: "'GPON'" },
+    { _id: "ui.overview.charts.pon.slices.1_GPON.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.pon.slices.1_GPON.filter", value: "VirtualParameters.getponmode = \"GPON\" OR VirtualParameters.getponmode = \"X_CU_GPON\"" },
+    { _id: "ui.overview.charts.pon.slices.2_EPON.label", value: "'EPON'" },
+    { _id: "ui.overview.charts.pon.slices.2_EPON.color", value: "\"#8B5CF6\"" },
+    { _id: "ui.overview.charts.pon.slices.2_EPON.filter", value: "VirtualParameters.getponmode = \"EPON\" OR VirtualParameters.getponmode = \"X_CU_EPON\"" },
+    { _id: "ui.overview.charts.pon.slices.3_Ethernet.label", value: "'Ethernet'" },
+    { _id: "ui.overview.charts.pon.slices.3_Ethernet.color", value: "\"#64748B\"" },
+    { _id: "ui.overview.charts.pon.slices.3_Ethernet.filter", value: "VirtualParameters.getponmode = \"Ethernet\" OR VirtualParameters.getponmode = \"\"" },
+    // Chart Optical RX (pengganti 'PON Power' GACS yang filternya
+    // rusak): ambangnya disamakan dengan kategori pill RX di daftar
+    // perangkat — Bagus > -24, Waspada -28 s/d -24, Buruk < -28 dBm —
+    // dengan trik koersi * 1 dan penjaga "N/A" seperti chart rxpower.
+    { _id: "ui.overview.charts.rxchart.label", value: "'Optical RX'" },
+    { _id: "ui.overview.charts.rxchart.slices.1_bagus.label", value: "'Bagus'" },
+    { _id: "ui.overview.charts.rxchart.slices.1_bagus.color", value: "\"#22C55E\"" },
+    { _id: "ui.overview.charts.rxchart.slices.1_bagus.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
+    { _id: "ui.overview.charts.rxchart.slices.2_waspada.label", value: "'Waspada'" },
+    { _id: "ui.overview.charts.rxchart.slices.2_waspada.color", value: "\"#F59E0B\"" },
+    { _id: "ui.overview.charts.rxchart.slices.2_waspada.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 >= -28 AND VirtualParameters.RXPower * 1 <= -24" },
+    { _id: "ui.overview.charts.rxchart.slices.3_buruk.label", value: "'Buruk'" },
+    { _id: "ui.overview.charts.rxchart.slices.3_buruk.color", value: "\"#EF4444\"" },
+    { _id: "ui.overview.charts.rxchart.slices.3_buruk.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 < -28" },
+    // Chart Suhu Perangkat (pengganti 'temp' GACS; rentang GACS
+    // diperbaiki — sebelumnya ada celah 60-65 °C yang tidak terhitung
+    // irisan mana pun — dan perbandingannya dibuat numerik dengan
+    // trik * 1 + penjaga "N/A").
+    { _id: "ui.overview.charts.suhu.label", value: "'Suhu Perangkat'" },
+    { _id: "ui.overview.charts.suhu.slices.1_normal.label", value: "'Normal'" },
+    { _id: "ui.overview.charts.suhu.slices.1_normal.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.suhu.slices.1_normal.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 <= 45" },
+    { _id: "ui.overview.charts.suhu.slices.2_hangat.label", value: "'Hangat'" },
+    { _id: "ui.overview.charts.suhu.slices.2_hangat.color", value: "\"#FBBF24\"" },
+    { _id: "ui.overview.charts.suhu.slices.2_hangat.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 > 45 AND VirtualParameters.gettemp * 1 < 60" },
+    { _id: "ui.overview.charts.suhu.slices.3_panas.label", value: "'Panas'" },
+    { _id: "ui.overview.charts.suhu.slices.3_panas.color", value: "\"#F97316\"" },
+    { _id: "ui.overview.charts.suhu.slices.3_panas.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 >= 60 AND VirtualParameters.gettemp * 1 < 70" },
+    { _id: "ui.overview.charts.suhu.slices.4_warning.label", value: "'Warning'" },
+    { _id: "ui.overview.charts.suhu.slices.4_warning.color", value: "\"#EF4444\"" },
+    { _id: "ui.overview.charts.suhu.slices.4_warning.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 >= 70" },
   );
   // --- Susunan kolom daftar perangkat mengikuti desain referensi user
   // (disetujui 2026-11-28: "dekati semirip mungkin di UI resmi") ---

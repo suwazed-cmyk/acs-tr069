@@ -462,27 +462,60 @@ a:hover {
   text-decoration: underline;
 }
 
-/* --- 16. Logo header diganti teks "ACS-Pro" ---
-   Logo bawaan adalah satu berkas gambar SVG (ikon + tulisan
-   genieacs menyatu) di #header > .logo > img. Gambar disembunyikan
-   dan diganti teks lewat ::before; nomor versi bawaan di bawahnya
-   tetap ditampilkan. Murni CSS, berkas aplikasi tidak diubah. */
+/* --- 16. Header satu baris + logo "ACS" besar, "Pro" kecil ---
+   Mengikuti referensi user (2026-11-28): menu sebaris dengan logo
+   seperti navbar modern. Header bawaan menumpuk logo di atas menu;
+   di sini #header menjadi flex sebaris (logo kiri, menu di
+   sampingnya, menu pengguna terdorong ke kanan). Logo bawaan
+   adalah satu berkas gambar SVG (ikon + tulisan genieacs menyatu)
+   di #header > .logo > img — gambar disembunyikan dan diganti
+   teks: "ACS" besar lewat ::before dan "Pro" kecil di samping
+   bawahnya lewat ::after (satu garis basis, huruf kecil tampak
+   duduk di bawah kanan "ACS"). Nomor versi bawaan tetap tampil. */
+#header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#header > nav {
+  /* Nav bawaan position:absolute; bottom:-1px (menempel di dasar
+     header sebagai tab) — dibuat statis agar ikut baris flex dan
+     sejajar tengah dengan logo. */
+  position: static;
+  margin-left: 10px;
+}
+#header > .user-menu {
+  float: none;
+  margin-left: auto;
+}
 #header > .logo > img {
   display: none;
 }
 #header > .logo {
-  padding: 14px 18px 24px 16px;
+  /* Padding kanan dilebarkan agar teks versi (posisi absolut
+     right:18px, lebar ±108px) muat di dalam kotak logo yang kini
+     lebih ramping daripada logo gambar bawaan. */
+  padding: 12px 32px 22px 16px;
 }
 #header > .logo::before {
-  content: "ACS-Pro";
+  content: "ACS";
   display: inline-block;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--color4);
 }
+#header > .logo::after {
+  content: "Pro";
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  margin-left: 3px;
+  color: var(--color5);
+}
 #header > .logo > .version {
   right: 18px;
-  bottom: 7px;
+  bottom: 6px;
 }
