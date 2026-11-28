@@ -321,13 +321,18 @@ table.table td a:hover {
   text-decoration: underline;
 }
 
-/* --- 13. Tag perangkat: pill modern (2026-11-28) ---
+/* --- 13. Tag perangkat: kotak modern (2026-11-28) ---
    Bawaan GenieACS menggambar tag sebagai SVG "label harga" krem
    (#e8d5b2, tertanam di CSS asli) dan tombol x/+ di dalamnya adalah
    <button> polos yang ikut terkena gaya tombol umum tema (kotak
    putih berbingkai) sehingga menutupi teks tag. Diganti kotak
-   membulat biru muda yang ringkas, tombolnya ikon polos. */
-.tag {
+   membulat biru muda yang ringkas, tombolnya ikon polos.
+   PENTING: pemilih bawaan adalah "span.tag" (spesifisitas 0,1,1) —
+   pemilih ".tag" saja (0,1,0) KALAH untuk properti yang sama-sama
+   diatur (background-image, padding, border-radius), sehingga
+   gambar label harga krem tetap tampil di atas kotak barunya.
+   Karena itu semua pemilih di seksi ini memakai "span.tag". */
+span.tag {
   background-image: none;
   background-color: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -341,7 +346,7 @@ table.table td a:hover {
 .tags > .tag {
   margin-right: 0.35em;
 }
-.tag button {
+span.tag button {
   background: none;
   border: none;
   box-shadow: none;
@@ -351,17 +356,17 @@ table.table td a:hover {
   color: #64748b;
   vertical-align: middle;
 }
-.tag button:hover:enabled {
+span.tag button:hover:enabled {
   background: none;
   border: none;
   color: var(--color4);
 }
-.tag button svg {
+span.tag button svg {
   width: 0.8em;
   height: 0.8em;
   display: block;
 }
-.tag.writable {
+span.tag.writable {
   background-color: #f8fafc;
   border-style: dashed;
   border-color: #cbd5e1;
