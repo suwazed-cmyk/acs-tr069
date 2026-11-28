@@ -51,6 +51,15 @@ kecuali kolom/tampilan device GACS.
   database (hapus lalu tulis) agar doc sisa penomoran lama — termasuk
   warisan config pra-GACS yang membuat kolom Status menampilkan
   tipe/merek ONT — tidak bertahan sebagai kolom hantu.
+- Penyempurnaan tampilan daftar (2026-11-28): chart Status hanya dua
+  irisan (Online / Offline — kategori "< 24 Jam" dihilangkan), SN ONT
+  menjadi tautan `device-link` ke halaman detail (seperti tautan
+  Show), dan nilai RX tampil sebagai pill berwarna mengikuti gambar
+  referensi: kolom RX dibungkus `span.rx-pill` berisi titik penanda
+  chart khusus `rxpower` (di luar grup Overview) yang disembunyikan
+  tema; warna pill dari warna irisan (merah bila RX ≤ −24 dBm, hijau
+  bila di atasnya; filter memakai koersi `* 1` agar perbandingannya
+  numerik, bukan leksikografis).
 
 ## Kenapa beralih
 

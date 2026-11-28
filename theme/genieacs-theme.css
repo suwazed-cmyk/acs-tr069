@@ -245,3 +245,48 @@ span.overview-dot:has(circle[fill="#EF4444"]) {
   border-color: #fecaca;
   color: #991b1b;
 }
+
+/* --- 11. v3: pill nilai RX + tautan SN (2026-11-28) ---
+   Nilai RX tampil sebagai pill monospace seperti gambar referensi
+   user. Warna pill mengikuti irisan chart 'rxpower' lewat titik
+   penanda (overview-dot) yang disembunyikan di dalam pembungkus
+   span.rx-pill: hijau bila RX > -24 dBm, merah bila <= -24 dBm
+   (batas redaman tinggi pada referensi). */
+span.rx-pill {
+  display: inline-flex;
+  align-items: center;
+}
+span.rx-pill > span.overview-dot {
+  display: none;
+}
+span.rx-pill span.parameter-value {
+  padding: 0.18rem 0.6rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background-color: #f8fafc;
+  color: #334155;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+span.rx-pill:has(circle[fill="#22C55E"]) span.parameter-value {
+  background-color: #dcfce7;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+span.rx-pill:has(circle[fill="#EF4444"]) span.parameter-value {
+  background-color: #fee2e2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+/* SN ONT (dan tautan Show) sebagai tautan yang jelas ke halaman
+   detail perangkat. */
+table.table td a {
+  color: var(--color4);
+  font-weight: 600;
+  text-decoration: none;
+}
+table.table td a:hover {
+  text-decoration: underline;
+}

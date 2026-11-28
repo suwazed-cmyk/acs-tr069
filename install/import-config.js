@@ -110,7 +110,10 @@ async function main() {
     else if (c._id === "ui.overview.charts.online.slices.1_onlineNow.filter")
       c.value = `Events.Inform > NOW() - ${ONLINE_WINDOW} * 1000`;
     else if (c._id === "ui.overview.charts.online.slices.2_past5m.filter")
-      c.value = `Events.Inform < (NOW() - ${ONLINE_WINDOW} * 1000) AND Events.Inform > (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)`;
+      // Irisan kedua chart 'online' kini irisan penutup "Offline" polos
+      // (kategori "Offline < 24 Jam" dihilangkan atas permintaan user
+      // 2026-11-28): komplemen persis irisan Online di atas.
+      c.value = `Events.Inform < NOW() - ${ONLINE_WINDOW} * 1000`;
     // Kolom "Mac" GACS menunjuk langsung MAC WANPPPConnection.1 milik
     // WANConnectionDevice.1 — di armada ini layanan bridge yang MAC-nya
     // dilaporkan 00:00:00:00:00:00 oleh firmware FiberHome, sehingga
@@ -155,8 +158,8 @@ async function main() {
   const UBAH_OVERVIEW = {
     "ui.overview.charts.online.label": "\"Status Perangkat\"",
     "ui.overview.charts.online.slices.1_onlineNow.color": "\"#22C55E\"",
-    "ui.overview.charts.online.slices.2_past5m.label": "\"Offline < 24 Jam\"",
-    "ui.overview.charts.online.slices.2_past5m.color": "\"#F59E0B\"",
+    "ui.overview.charts.online.slices.2_past5m.label": "\"Offline\"",
+    "ui.overview.charts.online.slices.2_past5m.color": "\"#EF4444\"",
     "ui.overview.charts.ont-type.label": "\"Merek Perangkat\"",
     "ui.overview.charts.ont-type.slices.1_Huawei.color": "\"#2563EB\"",
     "ui.overview.charts.ont-type.slices.2_Fiberhome.color": "\"#0EA5E9\"",
@@ -212,12 +215,13 @@ async function main() {
     { _id: "ui.index.17.parameter", value: "VirtualParameters.TXPower" },
     { _id: "ui.index.17.type", value: "'container'" },
     { _id: "ui.index.17.components.0.type", value: "'parameter'" },
-    // Irisan penutup desain ulang Overview: pelengkap irisan bawaan
-    // agar donut Status dan Registrasi utuh (batasnya menempel persis
-    // pada batas irisan sebelumnya).
-    { _id: "ui.overview.charts.online.slices.3_lama.label", value: "\"Offline > 24 Jam\"" },
-    { _id: "ui.overview.charts.online.slices.3_lama.color", value: "\"#EF4444\"" },
-    { _id: "ui.overview.charts.online.slices.3_lama.filter", value: "Events.Inform < (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)" },
+    // Irisan penutup desain ulang Overview untuk chart Registrasi:
+    // pelengkap irisan bawaan agar donutnya utuh (batasnya menempel
+    // persis pada batas irisan sebelumnya). Chart Status tidak lagi
+    // memakai irisan penutup tambahan — irisan keduanya (2_past5m)
+    // sudah menjadi komplemen Online sejak kategori < 24 Jam
+    // dihilangkan; doc 3_lama versi sebelumnya dibersihkan lewat
+    // HAPUS_CONFIG_ID di bawah.
     { _id: "ui.overview.charts.devreg.slices.5_lama.label", value: "'> 30 Hari'" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
@@ -256,6 +260,46 @@ async function main() {
   for (const c of gacsConfig)
     if (Object.prototype.hasOwnProperty.call(LABEL_KOLOM, c._id))
       c.value = LABEL_KOLOM[c._id];
+  // Doc tambahan pada penomoran BARU (permintaan user 2026-11-28):
+  // (1) Kolom SN ONT (slot 2) menjadi tautan ke halaman detail
+  //     perangkat — komponen 'device-link' membungkus nilai parameter
+  //     dengan <a href="#!/devices/<id>">, sama seperti tautan Show.
+  // (2) Nilai RX (slot 8) tampil sebagai pill berwarna seperti gambar
+  //     referensi user: kolom dibungkus elemen span.rx-pill dan diberi
+  //     komponen overview-dot penanda dari chart khusus 'rxpower'
+  //     (tidak masuk grup Overview mana pun, jadi tidak tampil sebagai
+  //     chart). Tema menyembunyikan titiknya dan mewarnai pill nilai
+  //     mengikuti warna irisannya: merah bila RX <= -24 dBm (batas
+  //     "redaman tinggi" pada referensi), hijau bila di atasnya.
+  //     Filter memakai trik koersi `* 1` karena evaluator ekspresi
+  //     GenieACS membandingkan string secara leksikografis bila
+  //     literalnya string, dan tidak mengonversi bila tipenya beda —
+  //     perkalian memaksa parseFloat sehingga perbandingannya numerik.
+  const DOC_TAMBAHAN = [
+    { _id: "ui.index.2.type", value: "'device-link'" },
+    { _id: "ui.index.2.components.0.type", value: "'parameter'" },
+    { _id: "ui.index.8.element", value: "'span.rx-pill'" },
+    { _id: "ui.index.8.components.1.type", value: "'overview-dot'" },
+    { _id: "ui.index.8.components.1.chart", value: "'rxpower'" },
+    { _id: "ui.overview.charts.rxpower.label", value: "'RX Power'" },
+    { _id: "ui.overview.charts.rxpower.slices.1_lemah.label", value: "''" },
+    { _id: "ui.overview.charts.rxpower.slices.1_lemah.color", value: "\"#EF4444\"" },
+    { _id: "ui.overview.charts.rxpower.slices.1_lemah.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 <= -24" },
+    { _id: "ui.overview.charts.rxpower.slices.2_baik.label", value: "''" },
+    { _id: "ui.overview.charts.rxpower.slices.2_baik.color", value: "\"#22C55E\"" },
+    { _id: "ui.overview.charts.rxpower.slices.2_baik.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
+  ];
+  for (const d of DOC_TAMBAHAN) {
+    const ada = gacsConfig.find(c => c._id === d._id);
+    if (ada) ada.value = d.value; else gacsConfig.push(d);
+  }
+  // Doc yang pernah ditulis importer versi sebelumnya dan kini tidak
+  // dipakai lagi (irisan penutup "Offline > 24 Jam" chart Status).
+  const HAPUS_CONFIG_ID = [
+    "ui.overview.charts.online.slices.3_lama.label",
+    "ui.overview.charts.online.slices.3_lama.color",
+    "ui.overview.charts.online.slices.3_lama.filter",
+  ];
   // Seluruh ui.index.* di database dihapus lalu ditulis ulang dari set
   // final di atas. Upsert saja tidak cukup: doc pada penomoran lama
   // yang tidak punya padanan di set baru (slot 16/17 lama, kolom PON &
@@ -269,6 +313,10 @@ async function main() {
   if (SISA_CONFIG_LAMA.length) {
     const hapusSisa = await db.collection("config").deleteMany({ _id: { $in: SISA_CONFIG_LAMA } });
     console.log(`sisa config pra-GACS dihapus dari config: ${hapusSisa.deletedCount} dari ${SISA_CONFIG_LAMA.length} entri (${SISA_CONFIG_LAMA.join(", ")})`);
+  }
+  if (HAPUS_CONFIG_ID.length) {
+    const hapusLama = await db.collection("config").deleteMany({ _id: { $in: HAPUS_CONFIG_ID } });
+    console.log(`config versi sebelumnya dihapus: ${hapusLama.deletedCount} dari ${HAPUS_CONFIG_ID.length} entri (${HAPUS_CONFIG_ID.join(", ")})`);
   }
   if (idOverviewDihapus.length) {
     await db.collection("config").deleteMany({ _id: { $in: idOverviewDihapus } });
