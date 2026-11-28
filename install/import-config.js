@@ -424,6 +424,23 @@ async function main() {
     await db.collection("config").deleteMany({ _id: { $in: idOverviewDihapus } });
     console.log(`desain ulang Overview: ${idOverviewDihapus.length} entri chart/irisan lama dihapus dari config`);
   }
+  // Bangun ulang irisan chart Merek: hapus SEMUA doc irisan ont-type
+  // di database yang tidak ada di set final. Daftar hapus berbasis
+  // prefix/id eksplisit TIDAK cukup untuk doc yang dulu ditulis blok
+  // tambahan importer sendiri (bukan berasal dari gacs-config.json):
+  // doc itu tidak pernah tersaring dari daftar upsert, jadi id-nya
+  // tidak pernah masuk daftar hapus dan ia bertahan sebagai irisan
+  // duplikat setiap penomoran irisan diganti (terbukti 2026-11-28:
+  // 13 irisan dari tiga susunan berbeda tertinggal bersamaan).
+  // Pola yang sama seperti pembangunan ulang ui.index di atas.
+  const polaIrisanMerek = /^ui\.overview\.charts\.ont-type\.slices\./;
+  const idFinal = new Set(gacsConfig.map(c => c._id));
+  const docIrisanDb = await db.collection("config").find({ _id: polaIrisanMerek }, { projection: { _id: 1 } }).toArray();
+  const idIrisanBasi = docIrisanDb.map(d => d._id).filter(id => !idFinal.has(id));
+  if (idIrisanBasi.length) {
+    const hapusIrisan = await db.collection("config").deleteMany({ _id: { $in: idIrisanBasi } });
+    console.log(`irisan Merek dibangun ulang: ${hapusIrisan.deletedCount} entri irisan lama dihapus dari config`);
+  }
   console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
 
   // Virtual parameter GACS (19) + TXPower tambahan repo ini = 20 berkas —
