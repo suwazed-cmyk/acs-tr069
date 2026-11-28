@@ -21,7 +21,7 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 | [presets/presets.md](presets/presets.md) | Tabel preset yang direkomendasikan |
 | [install/](install/) | Skrip installer otomatis + contoh `genieacs.env` + unit systemd |
 | [install.sh](install.sh) | **Installer satu perintah** di root repo (lihat Instalasi di bawah) |
-| [ui/](ui/) | Panel modern Node.js satu file (`panel.js`, tanpa PHP) — daftar ONT, edit manual WiFi/PPPoE, refresh & reboot; dipasang terpisah via `install-panel.sh` |
+| [LICENSE](LICENSE) | Lisensi GPL-3.0 — lihat bagian Lisensi & atribusi di bawah |
 | [offline/](offline/) | Pembuat & pemasang paket offline GenieACS v1.2.16 (mirror/source + aplikasi siap jalan) |
 | [docs/09-mirror-dan-offline.md](docs/09-mirror-dan-offline.md) | Strategi mirror & cadangan offline GenieACS |
 | [docs/10-ui-resmi-kolom-filter.md](docs/10-ui-resmi-kolom-filter.md) | Kustomisasi aman UI resmi: kolom & filter halaman Devices |
@@ -54,8 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install
 ```
 
 Pemasangan berjalan otomatis dengan progress bar 0–100% per tahap, tanpa
-pertanyaan apa pun — kecuali SATU tawaran opsional di paling akhir
-(memasang panel modern, jawab `[y/n]`; panel tetap paket terpisah):
+pertanyaan apa pun:
 
 1. Repo ter-clone ke `/opt/tr069`; Node.js 20 + MongoDB 7.0 + GenieACS
    terpasang dan berjalan sebagai service systemd.
@@ -75,16 +74,9 @@ Setelah selesai:
 | UI resmi GenieACS | `http://<IP-SERVER>:3000` | `admin` / `admin` — **ganti setelah login pertama** |
 | CWMP (untuk ONT) | `http://<IP-SERVER>:7547` | lihat `TR069-CREDENTIALS.txt` |
 
-**Panel modern dipasang TERPISAH** (tidak ikut installer utama). Di akhir
-installer utama panel ini ditawarkan sekali (`[y/n]`); bisa juga dipasang
-kapan pun secara manual, juga satu perintah dengan progress bar sendiri:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install-panel.sh | sudo bash
-```
-
-Panel (Node.js, tanpa PHP) lalu berjalan sebagai service `genieacs-panel`
-di `http://<IP-SERVER>:3001`, password di `/opt/genieacs/panel.env`.
+**Panel tidak termasuk repo ini.** Panel ACS dikembangkan sebagai proyek
+terpisah yang berkomunikasi dengan GenieACS lewat antarmuka standarnya
+(NBI API) — repo ini berhenti di GenieACS stock + konfigurasi mode final.
 
 **Cadangan mirror & offline:** GenieACS itu self-hosted dan open source
 (AGPL-3.0) — server yang sudah terpasang tidak bergantung ke proyek
@@ -96,11 +88,6 @@ Alternatif: clone manual lalu `sudo bash install/install.sh` memberi hasil
 yang sama (lewati import konfigurasi dengan `GENIEACS_SKIP_IMPORT=1`).
 Panduan langkah demi langkah ada di
 [docs/01-instalasi-genieacs.md](docs/01-instalasi-genieacs.md).
-
-UI modern pengganti tampilan standar untuk pemakaian harian ada di
-[`ui/panel.js`](ui/) — satu file Node.js tanpa dependensi (jalan memakai Node
-milik GenieACS, tanpa PHP), daftar ONT + edit manual + reboot, terpasang
-otomatis oleh installer di port 3001. Lihat `ui/README.md`.
 
 Setelah selesai, GenieACS UI dapat dibuka di `http://<IP-SERVER>:3000`
 (login awal `admin` / `admin` — **wajib ganti password setelah login pertama**).
@@ -136,6 +123,21 @@ Port yang dipakai:
 5. Tambahkan Presets sesuai `presets/presets.md`.
 6. Catat pemetaan SN → PPPoE/SSID pelanggan, pasang via Tags (lihat docs/06).
 7. Rollout per batch ±20 ONT per model, pantau Admin → Faults.
+
+## Lisensi & atribusi
+
+Repo ini dilisensikan di bawah **GNU General Public License v3.0** — teks
+lengkapnya di berkas [LICENSE](LICENSE). Alasannya: konfigurasi UI resmi
+dan sebagian besar virtual parameter di repo ini diturunkan dari paket
+komunitas **GACS** ([safrinnetwork/GACS-Ubuntu-22.04](https://github.com/safrinnetwork/GACS-Ubuntu-22.04),
+GPL-3.0) — rincian apa yang diambil dan apa yang dibuang ada di
+[docs/11](docs/11-basis-gacs-tanpa-autoconfig.md). Virtual parameter karya
+repo ini sendiri (antara lain `TXPower`, `RXCategory`, `pppoeUsername2`)
+didistribusikan di bawah lisensi yang sama sebagai bagian dari paket ini.
+
+GenieACS sendiri (AGPL-3.0, [genieacs/genieacs](https://github.com/genieacs/genieacs))
+**tidak termasuk** repo ini: ia dipasang utuh tanpa modifikasi dari npm
+oleh installer dan tetap berlisensi menurut ketentuan proyek aslinya.
 
 ## Catatan
 

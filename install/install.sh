@@ -3,10 +3,9 @@
 # Mengikuti panduan resmi: https://docs.genieacs.com/en/latest/installation-guide.html
 # Jalankan sebagai root:  sudo bash install/install.sh
 #
-# Pemasangan ACS-Pro sendiri TANPA pertanyaan apa pun dan dilengkapi
-# progress bar 0-100%. Satu-satunya pertanyaan muncul di PALING AKHIR:
-# tawaran memasang panel modern (opsional, jawab [y/n]) — panel tetap
-# paket terpisah dan bisa dipasang kapan pun dengan install-panel.sh.
+# Pemasangan ACS-Pro TANPA pertanyaan apa pun, dilengkapi progress
+# bar 0-100%, dan berhenti di ACS-Pro + konfigurasi mode final. Panel
+# dikembangkan sebagai proyek terpisah dan tidak termasuk repo ini.
 set -euo pipefail
 
 # Serba non-interaktif: tidak ada tombol/prompt konfirmasi di mana pun.
@@ -142,24 +141,3 @@ echo "UI resmi (ACS-Pro) : http://<IP-SERVER>:3000  (admin/admin — GANTI passw
 echo "Kredensial TR-069 : /opt/genieacs/TR069-CREDENTIALS.txt (root saja)"
 echo "Batasi akses UI dari IP admin Anda bila perlu:  ufw allow from <IP-ANDA> to any port 3000 proto tcp"
 echo "Log pemasangan    : $LOG_INSTAL"
-
-# ============ Satu-satunya pertanyaan: tawaran panel ============
-# Panel modern adalah paket TERPISAH (install-panel.sh). Di sini ia
-# hanya DITAWARKAN sekali di akhir. Pertanyaan dibaca dari /dev/tty
-# karena installer umumnya dijalankan lewat curl | bash (stdin adalah
-# pipa skrip, bukan keyboard). Bila tidak ada terminal — misalnya
-# installer dijalankan otomatis oleh skrip lain — pertanyaan dilewati
-# dan panel TIDAK dipasang; ACS-Pro di atas tetap terpasang penuh dan
-# panel bisa dipasang kapan pun secara manual.
-JAWAB=""
-printf 'Install panel modern (port 3001) juga sekarang? [y/n] '
-{ read -r JAWAB < /dev/tty || JAWAB=""; } 2>/dev/null
-case "$JAWAB" in
-  y|Y)
-    echo "==> Memasang panel modern (progress bar terpisah)..."
-    bash "$SCRIPT_DIR/install-panel.sh"
-    ;;
-  *)
-    echo "Panel dilewati. Pasang kapan pun dengan:  curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install-panel.sh | sudo bash"
-    ;;
-esac

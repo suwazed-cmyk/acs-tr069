@@ -41,7 +41,7 @@ kecuali kolom/tampilan device GACS.
   dan `readonly-refresh` (hanya membaca; kini juga men-declare
   `VirtualParameters.*` agar VP GACS terhitung tiap inform).
 - Preset `tr069-bootstrap` + `readonly`.
-- Panel modern terpisah (`install-panel.sh`).
+- Panel modern terpisah (proyek sendiri, di luar repo ini).
 - Susunan kolom daftar perangkat mengikuti desain referensi user
   (2026-11-28): Tag, Action, SN ONT, Status, TIPE, ID, SSID, Client,
   RX (dBm), TX (dBm), Suhu (°C), Uptime, IP PPPoE, IP TR-069, MAC,
