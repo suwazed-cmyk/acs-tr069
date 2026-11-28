@@ -209,6 +209,13 @@ async function main() {
     "ui.overview.charts.ont-type.slices.4_Totolink.",
     "ui.overview.charts.ont-type.slices.5_ZTE.",
     "ui.overview.charts.ont-type.slices.6_MikroTik.",
+    // Ejaan kunci ASLI GACS untuk Totolink & MikroTik ternyata
+    // "4_TOTO" dan "6_Mikrotik" (huruf kecil) — keduanya lolos dari
+    // daftar hapus sebelumnya dan sempat tersisa sebagai irisan
+    // hantu di basis data (terdeteksi dari hitungan mongosh
+    // 2026-11-28: 24 doc irisan, bukan 21).
+    "ui.overview.charts.ont-type.slices.4_TOTO.",
+    "ui.overview.charts.ont-type.slices.6_Mikrotik.",
   ];
   const HAPUS_OVERVIEW_ID = [];
   const idOverviewDihapus = gacsConfig
