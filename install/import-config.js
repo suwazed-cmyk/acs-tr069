@@ -171,6 +171,8 @@ async function main() {
     "ui.overview.groups.1_status.charts.1": "'pon'",
     "ui.overview.groups.1_status.charts.2": "'rxchart'",
     "ui.overview.groups.2_register.charts.2": "'suhu'",
+    // Judul halaman Overview mengikuti referensi modern user.
+    "ui.overview.groups.1_status.label": "\"Network Overview\"",
     "ui.overview.charts.devreg.label": "\"Registrasi Perangkat\"",
     "ui.overview.charts.devreg.slices.2_hariini.label": "'Hari Ini'",
     "ui.overview.charts.devreg.slices.2_hariini.color": "\"#2563EB\"",

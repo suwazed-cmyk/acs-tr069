@@ -489,12 +489,26 @@ a:hover {
   margin-left: auto;
 }
 #header > .logo > img {
-  display: none;
+  /* Gambar logo bawaan diganti ikon kotak biru bergelombang denyut
+     (SVG data-URI, gaya referensi modern user) lewat properti
+     content — berkas aplikasi tidak diubah. */
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='url(%23g)'/%3E%3Cpath d='M9 24h7l3.5-9 5 18 3.5-9H39' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  display: block;
+  width: 40px;
+  height: 40px;
+  align-self: center;
+  /* ::before ("ACS") adalah anak flex pertama; ikon harus tampil
+     SEBELUM teks, jadi ikon diberi order negatif. */
+  order: -1;
 }
 #header > .logo {
   /* Padding kanan dilebarkan agar teks versi (posisi absolut
      right:18px, lebar ±108px) muat di dalam kotak logo yang kini
-     lebih ramping daripada logo gambar bawaan. */
+     lebih ramping daripada logo gambar bawaan. Logo kini flex
+     sebaris: ikon, "ACS", "Pro" sejajar pada garis basis teks. */
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
   padding: 12px 32px 22px 16px;
 }
 #header > .logo::before {
@@ -512,10 +526,161 @@ a:hover {
   font-size: 15px;
   font-weight: 800;
   line-height: 1;
-  margin-left: 3px;
   color: var(--color5);
 }
 #header > .logo > .version {
   right: 18px;
   bottom: 6px;
+}
+
+/* --- 17. Overview gaya referensi modern (donat + legenda kanan) ---
+   Pendekatan semirip mungkin di UI resmi (pilihan user 2026-11-28):
+   pie bawaan dibuat donat dengan mask radial (pusat dilubangi),
+   legenda pindah ke kanan chart, dan tiap kartu diberi ikon +
+   subjudul statis lewat ::before/::after pada h2 (dipilih menurut
+   posisi kartu — urutan chart tetap dari config). Yang TIDAK bisa
+   ditiru di UI resmi: angka total di tengah donat, chip dinamis
+   (persen up/waspada/rata-rata suhu), badge angka di menu, dan
+   pill status CWMP — datanya tidak ada di halaman bawaan. */
+.page-overview > h1::after {
+  content: "Real-time Telemetry";
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 12px;
+  padding: 3px 10px;
+  border: 1px solid #bae6fd;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.page-overview .overview-chart > h2 {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 36px;
+  margin-bottom: 12px;
+  padding-left: 47px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color1);
+  text-align: left;
+}
+.page-overview .overview-chart > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px;
+}
+.page-overview .overview-chart > h2::after {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #64748b;
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(1) > h2::before {
+  background-color: #dcfce7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2.5 9a15 15 0 0 1 19 0'/%3E%3Cpath d='M5.5 12.5a10.5 10.5 0 0 1 13 0'/%3E%3Cpath d='M8.6 16a6 6 0 0 1 6.8 0'/%3E%3Ccircle cx='12' cy='19.4' r='1.15' fill='%2316a34a' stroke='none'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(1) > h2::after {
+  content: "Konektivitas CWMP ONT";
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(2) > h2::before {
+  background-color: #e0f2fe;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='2.6'/%3E%3Ccircle cx='4.5' cy='18.5' r='2.6'/%3E%3Ccircle cx='19.5' cy='18.5' r='2.6'/%3E%3Cpath d='M12 7.6v3.2m0 0-5.8 5.1m5.8-5.1 5.8 5.1'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(2) > h2::after {
+  content: "Distribusi Interface Fiber";
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(3) > h2::before {
+  background-color: #dcfce7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%2316a34a' stroke='none'/%3E%3Cpath d='M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.6 5.6a9.2 9.2 0 0 0 0 12.8M18.4 5.6a9.2 9.2 0 0 1 0 12.8'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(1) .overview-chart:nth-of-type(3) > h2::after {
+  content: "Kualitas Redaman Terima";
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(1) > h2::before {
+  background-color: #e0e7ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3Crect x='10.2' y='10.2' width='3.6' height='3.6'/%3E%3Cpath d='M9 6V3.5M15 6V3.5M9 20.5V18M15 20.5V18M6 9H3.5M6 15H3.5M20.5 9H18M20.5 15H18'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(1) > h2::after {
+  content: "Vendor & OUI Perangkat ONT";
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(2) > h2::before {
+  background-color: #e0f2fe;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='16' rx='2'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17M12 13.5v5M9.5 16h5'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(2) > h2::after {
+  content: "Waktu Pertama Terhubung";
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(3) > h2::before {
+  background-color: #fef3c7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.6V5a2 2 0 0 1 4 0v8.6a4.6 4.6 0 1 1-4 0Z'/%3E%3Ccircle cx='12' cy='17.8' r='1.5' fill='%23d97706' stroke='none'/%3E%3C/svg%3E");
+}
+.page-overview .overview-chart-group:nth-of-type(2) .overview-chart:nth-of-type(3) > h2::after {
+  content: "Monitoring Termal ONT";
+}
+.page-overview .pie-chart {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.page-overview .pie-chart > svg {
+  flex: none;
+  width: 168px;
+  max-width: 100%;
+  height: 168px;
+  -webkit-mask: radial-gradient(circle, transparent 38.5%, #000 39.5%);
+  mask: radial-gradient(circle, transparent 38.5%, #000 39.5%);
+}
+.page-overview .legend {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+/* --- 18. Ikon pada menu header --- */
+/* Menu dibuat ramping seperti referensi: lebar minimum bawaan
+   140px per item dihapus. */
+#header > nav > ul > li > a {
+  min-width: 0;
+  padding-left: 13px;
+  padding-right: 13px;
+}
+#header > nav > ul > li > a::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+#header > nav > ul > li:nth-child(1) > a::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12.5A8.5 8.5 0 1 1 11.5 3.5v9z'/%3E%3Cpath d='M14.5 2.8a8.5 8.5 0 0 1 6.7 6.7h-6.7z'/%3E%3C/svg%3E");
+}
+#header > nav > ul > li:nth-child(2) > a::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='7' rx='2'/%3E%3Crect x='3' y='13' width='18' height='7' rx='2'/%3E%3Cpath d='M6.8 7.5h.01M6.8 16.5h.01'/%3E%3C/svg%3E");
+}
+#header > nav > ul > li:nth-child(3) > a::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.8 19.5h18.4L12 3.5z'/%3E%3Cpath d='M12 10v4.2M12 17.2h.01'/%3E%3C/svg%3E");
+}
+#header > nav > ul > li:nth-child(4) > a::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5'/%3E%3C/svg%3E");
 }
