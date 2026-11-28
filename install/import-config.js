@@ -68,7 +68,7 @@ async function main() {
     await db.collection("provisions").replaceOne({ _id: p._id }, p, { upsert: true });
   console.log(`provisions terpasang: ${provisions.map(p => p._id).join(", ")}`);
 
-  const vpMap = { "pppoe-username.js": "PPPoEUsername", "wan-ip-address.js": "WANIPAddress", "ssid.js": "SSID" };
+  const vpMap = { "pppoe-username.js": "PPPoEUsername", "wan-ip-address.js": "WANIPAddress", "ssid.js": "SSID", "rx-category.js": "RXCategory" };
   for (const [file, name] of Object.entries(vpMap)) {
     const script = fs.readFileSync(path.join(ROOT, "virtual-parameters", file), "utf8");
     await db.collection("virtualParameters").replaceOne({ _id: name }, { _id: name, script }, { upsert: true });
@@ -291,13 +291,13 @@ async function main() {
     { _id: "ui.overview.charts.rxchart.label", value: "'Optical RX'" },
     { _id: "ui.overview.charts.rxchart.slices.1_bagus.label", value: "'Bagus'" },
     { _id: "ui.overview.charts.rxchart.slices.1_bagus.color", value: "\"#22C55E\"" },
-    { _id: "ui.overview.charts.rxchart.slices.1_bagus.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
+    { _id: "ui.overview.charts.rxchart.slices.1_bagus.filter", value: "VirtualParameters.RXCategory = \"Bagus\"" },
     { _id: "ui.overview.charts.rxchart.slices.2_waspada.label", value: "'Waspada'" },
     { _id: "ui.overview.charts.rxchart.slices.2_waspada.color", value: "\"#F59E0B\"" },
-    { _id: "ui.overview.charts.rxchart.slices.2_waspada.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 >= -28 AND VirtualParameters.RXPower * 1 <= -24" },
+    { _id: "ui.overview.charts.rxchart.slices.2_waspada.filter", value: "VirtualParameters.RXCategory = \"Waspada\"" },
     { _id: "ui.overview.charts.rxchart.slices.3_buruk.label", value: "'Buruk'" },
     { _id: "ui.overview.charts.rxchart.slices.3_buruk.color", value: "\"#EF4444\"" },
-    { _id: "ui.overview.charts.rxchart.slices.3_buruk.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 < -28" },
+    { _id: "ui.overview.charts.rxchart.slices.3_buruk.filter", value: "VirtualParameters.RXCategory = \"Buruk\"" },
     // Chart Suhu Perangkat (pengganti 'temp' GACS; rentang GACS
     // diperbaiki — sebelumnya ada celah 60-65 °C yang tidak terhitung
     // irisan mana pun — dan perbandingannya dibuat numerik dengan
@@ -305,16 +305,16 @@ async function main() {
     { _id: "ui.overview.charts.suhu.label", value: "'Suhu Perangkat'" },
     { _id: "ui.overview.charts.suhu.slices.1_normal.label", value: "'Normal'" },
     { _id: "ui.overview.charts.suhu.slices.1_normal.color", value: "\"#0EA5E9\"" },
-    { _id: "ui.overview.charts.suhu.slices.1_normal.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 <= 45" },
+    { _id: "ui.overview.charts.suhu.slices.1_normal.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp <= \"45\"" },
     { _id: "ui.overview.charts.suhu.slices.2_hangat.label", value: "'Hangat'" },
     { _id: "ui.overview.charts.suhu.slices.2_hangat.color", value: "\"#FBBF24\"" },
-    { _id: "ui.overview.charts.suhu.slices.2_hangat.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 > 45 AND VirtualParameters.gettemp * 1 < 60" },
+    { _id: "ui.overview.charts.suhu.slices.2_hangat.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp > \"45\" AND VirtualParameters.gettemp < \"60\"" },
     { _id: "ui.overview.charts.suhu.slices.3_panas.label", value: "'Panas'" },
     { _id: "ui.overview.charts.suhu.slices.3_panas.color", value: "\"#F97316\"" },
-    { _id: "ui.overview.charts.suhu.slices.3_panas.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 >= 60 AND VirtualParameters.gettemp * 1 < 70" },
+    { _id: "ui.overview.charts.suhu.slices.3_panas.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp >= \"60\" AND VirtualParameters.gettemp < \"70\"" },
     { _id: "ui.overview.charts.suhu.slices.4_warning.label", value: "'Warning'" },
     { _id: "ui.overview.charts.suhu.slices.4_warning.color", value: "\"#EF4444\"" },
-    { _id: "ui.overview.charts.suhu.slices.4_warning.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp * 1 >= 70" },
+    { _id: "ui.overview.charts.suhu.slices.4_warning.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp >= \"70\"" },
   );
   // --- Susunan kolom daftar perangkat mengikuti desain referensi user
   // (disetujui 2026-11-28: "dekati semirip mungkin di UI resmi") ---

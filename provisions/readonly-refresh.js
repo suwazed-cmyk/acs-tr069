@@ -73,6 +73,7 @@ declare("Device.ManagementServer.*", {path: daily, value: daily});
 // --- Virtual parameter GACS: dinyatakan SATU PER SATU (bukan wildcard)
 //     agar script VP-nya dievaluasi GenieACS pada session ini. ---
 declare("VirtualParameters.RXPower", {path: minutes, value: minutes});
+declare("VirtualParameters.RXCategory", {path: minutes, value: minutes});
 declare("VirtualParameters.TXPower", {path: minutes, value: minutes});
 declare("VirtualParameters.gettemp", {path: minutes, value: minutes});
 declare("VirtualParameters.activedevices", {path: minutes, value: minutes});
