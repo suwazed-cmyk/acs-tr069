@@ -480,12 +480,17 @@ a:hover {
 #header > nav {
   /* Nav bawaan position:absolute; bottom:-1px (menempel di dasar
      header sebagai tab) — dibuat statis agar ikut baris flex dan
-     sejajar tengah dengan logo. */
+     sejajar tengah dengan logo. Urutan DOM header bawaan adalah
+     logo, menu pengguna, lalu nav — tanpa order, menu pengguna
+     tampil di tengah dan nav terdorong ke kanan (dilaporkan user
+     2026-11-28); order flex menata ulang: logo, nav, pengguna. */
   position: static;
+  order: 1;
   margin-left: 10px;
 }
 #header > .user-menu {
   float: none;
+  order: 2;
   margin-left: auto;
 }
 #header > .logo > img {
@@ -533,15 +538,19 @@ a:hover {
   bottom: 6px;
 }
 
-/* --- 17. Overview gaya referensi modern (donat + legenda kanan) ---
+/* --- 17. Overview gaya referensi modern (pie + legenda kanan) ---
    Pendekatan semirip mungkin di UI resmi (pilihan user 2026-11-28):
-   pie bawaan dibuat donat dengan mask radial (pusat dilubangi),
-   legenda pindah ke kanan chart, dan tiap kartu diberi ikon +
+   legenda pindah ke kanan chart, pie diperkecil dan label persen
+   di dalam irisan disembunyikan, dan tiap kartu diberi ikon +
    subjudul statis lewat ::before/::after pada h2 (dipilih menurut
-   posisi kartu — urutan chart tetap dari config). Yang TIDAK bisa
-   ditiru di UI resmi: angka total di tengah donat, chip dinamis
-   (persen up/waspada/rata-rata suhu), badge angka di menu, dan
-   pill status CWMP — datanya tidak ada di halaman bawaan. */
+   posisi kartu — urutan chart tetap dari config). Sempat dicoba
+   gaya donat (mask radial), lalu user meminta kembali ke pie penuh
+   tanpa lubang. Yang TIDAK bisa ditiru di UI resmi: angka total di
+   tengah chart, chip dinamis (persen up/waspada/rata-rata suhu),
+   badge angka di menu, dan pill status CWMP — datanya tidak ada
+   di halaman bawaan. Jenis chart juga hanya pie: komponen bawaan
+   memang menggambar pie, jadi variasi baris/garis/3D seperti
+   gambar infografis hanya mungkin di panel kustom. */
 .page-overview > h1::after {
   content: "Real-time Telemetry";
   display: inline-block;
@@ -640,12 +649,17 @@ a:hover {
   gap: 18px;
 }
 .page-overview .pie-chart > svg {
+  /* Pie PENUH tanpa lubang donat dan lebih kecil (permintaan user
+     2026-11-28) agar legenda di sampingnya tampil rapi. */
   flex: none;
-  width: 168px;
+  width: 140px;
   max-width: 100%;
-  height: 168px;
-  -webkit-mask: radial-gradient(circle, transparent 38.5%, #000 39.5%);
-  mask: radial-gradient(circle, transparent 38.5%, #000 39.5%);
+  height: 140px;
+}
+.page-overview .pie-chart text {
+  /* Label persen bawaan di dalam irisan disembunyikan — angka yang
+     sama sudah ada di legenda. */
+  display: none;
 }
 .page-overview .legend {
   flex: 1;
