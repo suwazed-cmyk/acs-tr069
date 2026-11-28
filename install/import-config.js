@@ -120,6 +120,21 @@ async function main() {
       c.value = "VirtualParameters.PonMac";
   }
   console.log(`jendela status Online otomatis: ${ONLINE_WINDOW} dtk (2x interval inform ${INTERVAL} dtk + 60)`);
+  // Indikator titik berkategori (overview-dot) pada kolom RX (slot 7,
+  // chart 'PON Power') dan Temp (slot 8, chart 'temp') dihilangkan atas
+  // permintaan user (2026-11-28): daftar perangkat cukup menampilkan
+  // angka RX/Temp polos, tanpa klasifikasi normal/baik/buruk. Entri
+  // komponennya disaring dari daftar upsert DAN dihapus dari database —
+  // upsert saja tidak menghilangkan entri yang sudah terlanjur terpasang
+  // di instalasi berjalan. Titik status Online (ui.index.2) dan chart
+  // di halaman Overview tidak ikut diubah.
+  const DOT_DIHAPUS = ["ui.index.7.components.1.", "ui.index.8.components.1."];
+  const idDotDihapus = gacsConfig
+    .filter(c => DOT_DIHAPUS.some(p => c._id.startsWith(p)))
+    .map(c => c._id);
+  for (let i = gacsConfig.length - 1; i >= 0; i--)
+    if (DOT_DIHAPUS.some(p => gacsConfig[i]._id.startsWith(p)))
+      gacsConfig.splice(i, 1);
   // Kolom TX tambahan (slot 17, setelah kolom terakhir GACS): daya
   // pancar ONT dari VP TXPower repo ini — pasangan kolom RX (slot 7),
   // supaya diagnosa optik dua arah terlihat berdampingan di daftar
@@ -133,6 +148,10 @@ async function main() {
   );
   for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
+  if (idDotDihapus.length) {
+    await db.collection("config").deleteMany({ _id: { $in: idDotDihapus } });
+    console.log(`indikator titik RX/Temp dihapus dari config: ${idDotDihapus.join(", ")}`);
+  }
   console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
 
   // Virtual parameter GACS (19) + TXPower tambahan repo ini = 20 berkas —
