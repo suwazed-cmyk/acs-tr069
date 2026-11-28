@@ -325,16 +325,16 @@ table.table td a:hover {
    Bawaan GenieACS menggambar tag sebagai SVG "label harga" krem
    (#e8d5b2, tertanam di CSS asli) dan tombol x/+ di dalamnya adalah
    <button> polos yang ikut terkena gaya tombol umum tema (kotak
-   putih berbingkai) sehingga menutupi teks tag. Diganti pill biru
-   muda sekeluarga pill Status/RX, tombolnya ikon polos. */
+   putih berbingkai) sehingga menutupi teks tag. Diganti kotak
+   membulat biru muda yang ringkas, tombolnya ikon polos. */
 .tag {
   background-image: none;
   background-color: #eff6ff;
   border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 0.12em 0.55em 0.12em 0.7em;
+  border-radius: 6px;
+  padding: 0.05em 0.45em;
   color: #1d4ed8;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   vertical-align: middle;
 }
