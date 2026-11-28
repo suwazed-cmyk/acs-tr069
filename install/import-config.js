@@ -202,6 +202,11 @@ async function main() {
     "ui.overview.charts.ont-type.slices.2_Lainnya.",
     "ui.overview.charts.ont-type.slices.3_Huawei.",
     "ui.overview.charts.ont-type.slices.4_ZTE.",
+    "ui.overview.charts.ont-type.slices.1_Fiberhome.",
+    "ui.overview.charts.ont-type.slices.3_Xpon.",
+    "ui.overview.charts.ont-type.slices.4_Totolink.",
+    "ui.overview.charts.ont-type.slices.5_ZTE.",
+    "ui.overview.charts.ont-type.slices.6_MikroTik.",
   ];
   const HAPUS_OVERVIEW_ID = [];
   const idOverviewDihapus = gacsConfig
@@ -232,30 +237,29 @@ async function main() {
     { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
     // Irisan chart Merek Perangkat: SEMUA merek seperti referensi
-    // GACS (permintaan user 2026-11-28) — FiberHome, Huawei, Xpon
-    // (ZICG), Totolink (ZIONCOM), ZTE, MikroTik, dan Lainnya sebagai
-    // irisan penutup (meniadakan keenam merek bernama; filter bawaan
-    // GACS untuk Other pada dasarnya sama, dipertahankan polanya).
-    // Urutan mengikuti jumlah armada saat ini (FiberHome terbanyak);
-    // UI resmi tidak punya pengurutan otomatis menurut jumlah.
-    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.label", value: "'FiberHome'" },
-    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.color", value: "\"#0EA5E9\"" },
-    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.filter", value: "DeviceID.Manufacturer = \"FiberHome\"" },
+    // GACS (permintaan user 2026-11-28) dengan URUTAN yang
+    // ditetapkan user sendiri: ZTE, Huawei, FiberHome, Xpon (ZICG),
+    // MikroTik, Totolink (ZIONCOM), dan Lainnya sebagai irisan
+    // penutup (meniadakan keenam merek bernama; filter bawaan GACS
+    // untuk Other pada dasarnya sama, dipertahankan polanya).
+    { _id: "ui.overview.charts.ont-type.slices.1_ZTE.label", value: "'ZTE'" },
+    { _id: "ui.overview.charts.ont-type.slices.1_ZTE.color", value: "\"#64748B\"" },
+    { _id: "ui.overview.charts.ont-type.slices.1_ZTE.filter", value: "DeviceID.Manufacturer = \"ZTE\"" },
     { _id: "ui.overview.charts.ont-type.slices.2_Huawei.label", value: "'Huawei'" },
     { _id: "ui.overview.charts.ont-type.slices.2_Huawei.color", value: "\"#2563EB\"" },
     { _id: "ui.overview.charts.ont-type.slices.2_Huawei.filter", value: "DeviceID.Manufacturer = \"Huawei Technologies Co., Ltd\" OR DeviceID.Manufacturer = \"EcomTech Technologies Co., Ltd\"" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.label", value: "'Xpon'" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.color", value: "\"#F59E0B\"" },
-    { _id: "ui.overview.charts.ont-type.slices.3_Xpon.filter", value: "DeviceID.Manufacturer = \"ZICG\"" },
-    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.label", value: "'Totolink'" },
-    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.color", value: "\"#6366F1\"" },
-    { _id: "ui.overview.charts.ont-type.slices.4_Totolink.filter", value: "DeviceID.Manufacturer = \"ZIONCOM\"" },
-    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.label", value: "'ZTE'" },
-    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.color", value: "\"#64748B\"" },
-    { _id: "ui.overview.charts.ont-type.slices.5_ZTE.filter", value: "DeviceID.Manufacturer = \"ZTE\"" },
-    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.label", value: "'MikroTik'" },
-    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.color", value: "\"#DC2626\"" },
-    { _id: "ui.overview.charts.ont-type.slices.6_MikroTik.filter", value: "DeviceID.Manufacturer = \"MikroTik\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Fiberhome.label", value: "'FiberHome'" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Fiberhome.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Fiberhome.filter", value: "DeviceID.Manufacturer = \"FiberHome\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Xpon.label", value: "'Xpon'" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Xpon.color", value: "\"#F59E0B\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_Xpon.filter", value: "DeviceID.Manufacturer = \"ZICG\"" },
+    { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.label", value: "'MikroTik'" },
+    { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.color", value: "\"#DC2626\"" },
+    { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.filter", value: "DeviceID.Manufacturer = \"MikroTik\"" },
+    { _id: "ui.overview.charts.ont-type.slices.6_Totolink.label", value: "'Totolink'" },
+    { _id: "ui.overview.charts.ont-type.slices.6_Totolink.color", value: "\"#6366F1\"" },
+    { _id: "ui.overview.charts.ont-type.slices.6_Totolink.filter", value: "DeviceID.Manufacturer = \"ZIONCOM\"" },
     { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.label", value: "'Lainnya'" },
     { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.ont-type.slices.7_Lainnya.filter", value: "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZICG\" AND DeviceID.Manufacturer <> \"ZIONCOM\" AND DeviceID.Manufacturer <> \"ZTE\" AND DeviceID.Manufacturer <> \"MikroTik\"" },
