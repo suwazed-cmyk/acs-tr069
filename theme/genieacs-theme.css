@@ -206,3 +206,42 @@ input {
   background-color: #eff6ff;
   color: var(--color4);
 }
+
+/* --- 10. v2: pendekatan desain referensi user (2026-11-28) ---
+   Status perangkat sebagai pill (kapsul berisi titik + label),
+   meniru kolom STATUS pada mockup referensi. Warna kapsul mengikuti
+   warna titik irisan chart 'online' lewat pemilih :has pada atribut
+   fill SVG: hijau Online, kuning Offline < 24 Jam, merah
+   Offline > 24 Jam. Berlaku juga untuk titik status di halaman
+   detail perangkat. */
+span.overview-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.6rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+span.overview-dot svg {
+  flex: none;
+}
+span.overview-dot:has(circle[fill="#22C55E"]) {
+  background-color: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+span.overview-dot:has(circle[fill="#F59E0B"]) {
+  background-color: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+span.overview-dot:has(circle[fill="#EF4444"]) {
+  background-color: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}

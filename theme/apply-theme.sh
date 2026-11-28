@@ -56,7 +56,16 @@ fi
 
 [[ -f "$BACKUP" ]] || cp "$CSS_FILE" "$BACKUP"
 if grep -q "$MARKER" "$CSS_FILE"; then
-  echo "Tema modern sudah terpasang di $CSS_FILE (tidak diubah)."
+  # Tema versi lama sudah menempel: potong blok tema lama (blok mulai
+  # satu baris di atas penanda, yaitu baris pembuka komentarnya) lalu
+  # tempel versi terbaru dari repo. Dengan ini skrip aman dijalankan
+  # ulang setiap ada pembaruan tema — tidak perlu --restore dulu.
+  marker_line="$(grep -n -m1 "$MARKER" "$CSS_FILE" | cut -d: -f1)"
+  head -n $((marker_line - 2)) "$CSS_FILE" > "$CSS_FILE.tmp"
+  mv "$CSS_FILE.tmp" "$CSS_FILE"
+  cat "$THEME_CSS" >> "$CSS_FILE"
+  echo "Tema modern diperbarui: $CSS_FILE"
+  echo "Jangan lupa: systemctl restart genieacs-ui (lalu Ctrl+F5 di browser)"
   exit 0
 fi
 cat "$THEME_CSS" >> "$CSS_FILE"

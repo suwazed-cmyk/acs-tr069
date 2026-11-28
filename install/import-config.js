@@ -129,12 +129,20 @@ async function main() {
   // di instalasi berjalan. Titik status Online (ui.index.2) dan chart
   // di halaman Overview tidak ikut diubah.
   const DOT_DIHAPUS = ["ui.index.7.components.1.", "ui.index.8.components.1."];
-  const idDotDihapus = gacsConfig
-    .filter(c => DOT_DIHAPUS.some(p => c._id.startsWith(p)))
-    .map(c => c._id);
   for (let i = gacsConfig.length - 1; i >= 0; i--)
     if (DOT_DIHAPUS.some(p => gacsConfig[i]._id.startsWith(p)))
       gacsConfig.splice(i, 1);
+  // Sisa config tulisan tangan pra-GACS (importer sebelum commit 70f34c2,
+  // 27 Nov) yang TIDAK ADA di set GACS sehingga tidak pernah tertimpa
+  // saat pindah basis — inilah penyebab kolom Status menampilkan tipe/
+  // merek ONT (ui.index.2.parameter = DeviceID.ProductClass warisan;
+  // didiagnosis 2026-11-28). Sisa yang berada di ui.index.* kini
+  // ditangani pembangunan ulang kolom di bawah (seluruh ui.index.*
+  // dihapus dari database lalu ditulis ulang dari set final), jadi
+  // daftar ini hanya menyisakan doc sisa di luar ui.index.
+  const SISA_CONFIG_LAMA = [
+    "ui.filters.0.parameter",       // DeviceID.SerialNumber — filter 0 GACS: Tag
+  ];
   // --- Desain ulang halaman Overview (disetujui user 2026-11-28) ---
   // Bawaan GACS: 6 chart berwarna neon dengan label campur Inggris-
   // Indonesia, dan chart Optical RX-nya rusak (rentang irisan tengah
@@ -193,10 +201,11 @@ async function main() {
   for (let i = gacsConfig.length - 1; i >= 0; i--)
     if (HAPUS_OVERVIEW_PREFIX.some(p => gacsConfig[i]._id.startsWith(p)) || HAPUS_OVERVIEW_ID.includes(gacsConfig[i]._id))
       gacsConfig.splice(i, 1);
-  // Kolom TX tambahan (slot 17, setelah kolom terakhir GACS): daya
-  // pancar ONT dari VP TXPower repo ini — pasangan kolom RX (slot 7),
-  // supaya diagnosa optik dua arah terlihat berdampingan di daftar
-  // perangkat. Tanpa komponen overview-dot (tidak ada chart TX).
+  // Kolom TX tambahan (ditulis sebagai slot 17, setelah kolom terakhir
+  // GACS; pemetaan kolom di bawah memindahkannya ke slot 9 persis
+  // setelah RX): daya pancar ONT dari VP TXPower repo ini, supaya
+  // diagnosa optik dua arah terlihat berdampingan di daftar perangkat.
+  // Tanpa komponen overview-dot (tidak ada chart TX).
   // Disetujui user 2026-11-28.
   gacsConfig.push(
     { _id: "ui.index.17.label", value: "'TX'" },
@@ -213,11 +222,53 @@ async function main() {
     { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
   );
+  // --- Susunan kolom daftar perangkat mengikuti desain referensi user
+  // (disetujui 2026-11-28: "dekati semirip mungkin di UI resmi") ---
+  // Urutan referensi: TAG, ACTION, SN ONT, STATUS, TIPE, ID, SSID,
+  // CLIENT, RX (dBm), TX (dBm), SUHU (°C), UPTIME, IP PPPOE, IP TR-069,
+  // MAC, LAST INFORM (+ tautan Show bawaan UI di ujung). Kolom PON dan
+  // Reg Time bawaan GACS tidak ada di referensi -> tidak ikut ditulis
+  // (data PON tetap ada di halaman detail perangkat). Pemetaan
+  // dikerjakan pada level doc (_id ui.index.<slot>.*) supaya nilai
+  // parameter tidak berubah; penomoran lama: 0 Tag, 1 Action, 2 Status,
+  // 3 PON, 4 ID, 5 SSID, 6 Client, 7 RX, 8 Temp, 9 Uptime, 10 IP PPPoE,
+  // 11 IP WAN, 12 SN, 13 Mac, 14 Product Class, 15 Reg Time,
+  // 16 Last Inform, 17 TX.
+  const PETA_KOLOM = { 0: 0, 1: 1, 12: 2, 2: 3, 14: 4, 4: 5, 5: 6, 6: 7, 7: 8, 17: 9, 8: 10, 9: 11, 10: 12, 11: 13, 13: 14, 16: 15 };
+  const LABEL_KOLOM = {
+    "ui.index.4.label": "'TIPE'",
+    "ui.index.7.label": "'CLIENT'",
+    "ui.index.8.label": "'RX (dBm)'",
+    "ui.index.9.label": "'TX (dBm)'",
+    "ui.index.10.label": "'SUHU (°C)'",
+    "ui.index.12.label": "'IP PPPOE'",
+    "ui.index.13.label": "'IP TR-069'",
+    "ui.index.14.label": "'MAC'",
+    "ui.index.15.label": "'LAST INFORM'",
+  };
+  for (let i = gacsConfig.length - 1; i >= 0; i--) {
+    const m = /^ui\.index\.(\d+)\.(.+)$/.exec(gacsConfig[i]._id);
+    if (!m) continue;
+    const baru = PETA_KOLOM[m[1]];
+    if (baru === undefined) { gacsConfig.splice(i, 1); continue; }
+    gacsConfig[i]._id = `ui.index.${baru}.${m[2]}`;
+  }
+  for (const c of gacsConfig)
+    if (Object.prototype.hasOwnProperty.call(LABEL_KOLOM, c._id))
+      c.value = LABEL_KOLOM[c._id];
+  // Seluruh ui.index.* di database dihapus lalu ditulis ulang dari set
+  // final di atas. Upsert saja tidak cukup: doc pada penomoran lama
+  // yang tidak punya padanan di set baru (slot 16/17 lama, kolom PON &
+  // Reg Time, titik berkategori RX/Temp, dan sisa pra-GACS seperti
+  // ui.index.2.parameter) akan bertahan sebagai kolom hantu / isian
+  // yang salah tempat.
+  const hapusIndex = await db.collection("config").deleteMany({ _id: /^ui\.index\./ });
+  console.log(`kolom daftar perangkat dibangun ulang: ${hapusIndex.deletedCount} entri ui.index lama dihapus, ditulis ulang sesuai urutan referensi`);
   for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
-  if (idDotDihapus.length) {
-    await db.collection("config").deleteMany({ _id: { $in: idDotDihapus } });
-    console.log(`indikator titik RX/Temp dihapus dari config: ${idDotDihapus.join(", ")}`);
+  if (SISA_CONFIG_LAMA.length) {
+    const hapusSisa = await db.collection("config").deleteMany({ _id: { $in: SISA_CONFIG_LAMA } });
+    console.log(`sisa config pra-GACS dihapus dari config: ${hapusSisa.deletedCount} dari ${SISA_CONFIG_LAMA.length} entri (${SISA_CONFIG_LAMA.join(", ")})`);
   }
   if (idOverviewDihapus.length) {
     await db.collection("config").deleteMany({ _id: { $in: idOverviewDihapus } });

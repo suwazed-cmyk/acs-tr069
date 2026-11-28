@@ -42,6 +42,15 @@ kecuali kolom/tampilan device GACS.
   `VirtualParameters.*` agar VP GACS terhitung tiap inform).
 - Preset `tr069-bootstrap` + `readonly`.
 - Panel modern terpisah (`install-panel.sh`).
+- Susunan kolom daftar perangkat mengikuti desain referensi user
+  (2026-11-28): Tag, Action, SN ONT, Status, TIPE, ID, SSID, Client,
+  RX (dBm), TX (dBm), Suhu (°C), Uptime, IP PPPoE, IP TR-069, MAC,
+  Last Inform. Importer memetakan ulang nomor slot `ui.index.*` dari
+  set GACS, membuang kolom PON & Reg Time dari daftar (tetap ada di
+  halaman detail), dan membangun ulang seluruh `ui.index.*` di
+  database (hapus lalu tulis) agar doc sisa penomoran lama — termasuk
+  warisan config pra-GACS yang membuat kolom Status menampilkan
+  tipe/merek ONT — tidak bertahan sebagai kolom hantu.
 
 ## Kenapa beralih
 
