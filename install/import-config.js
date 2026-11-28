@@ -135,6 +135,64 @@ async function main() {
   for (let i = gacsConfig.length - 1; i >= 0; i--)
     if (DOT_DIHAPUS.some(p => gacsConfig[i]._id.startsWith(p)))
       gacsConfig.splice(i, 1);
+  // --- Desain ulang halaman Overview (disetujui user 2026-11-28) ---
+  // Bawaan GACS: 6 chart berwarna neon dengan label campur Inggris-
+  // Indonesia, dan chart Optical RX-nya rusak (rentang irisan tengah
+  // >= -20 DAN <= -23 mustahil terisi; label Baik/Buruk terbalik).
+  // Diganti menjadi 3 chart berlabel Indonesia dengan palet tenang:
+  // Status Perangkat, Merek Perangkat, Registrasi Perangkat. Chart
+  // 'PON Power', 'temp', dan 'Access Type' dihapus beserta irisan dan
+  // referensi grupnya; filter irisan Online/Offline TIDAK diubah di
+  // sini (tetap dikelola aturan jendela otomatis di atas).
+  const UBAH_OVERVIEW = {
+    "ui.overview.charts.online.label": "\"Status Perangkat\"",
+    "ui.overview.charts.online.slices.1_onlineNow.color": "\"#22C55E\"",
+    "ui.overview.charts.online.slices.2_past5m.label": "\"Offline < 24 Jam\"",
+    "ui.overview.charts.online.slices.2_past5m.color": "\"#F59E0B\"",
+    "ui.overview.charts.ont-type.label": "\"Merek Perangkat\"",
+    "ui.overview.charts.ont-type.slices.1_Huawei.color": "\"#2563EB\"",
+    "ui.overview.charts.ont-type.slices.2_Fiberhome.color": "\"#0EA5E9\"",
+    "ui.overview.charts.ont-type.slices.5_ZTE.color": "\"#64748B\"",
+    "ui.overview.charts.ont-type.slices.7_Other.label": "'Lainnya'",
+    "ui.overview.charts.ont-type.slices.7_Other.color": "\"#CBD5E1\"",
+    // Filter Lainnya bawaan GACS meniadakan keenam merek lama sehingga
+    // unit ZICG/Totolink/MikroTik tidak masuk irisan mana pun; versi
+    // ini meniadakan hanya tiga merek bernama -> sisanya pasti Lainnya.
+    "ui.overview.charts.ont-type.slices.7_Other.filter": "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZTE\"",
+    "ui.overview.charts.devreg.label": "\"Registrasi Perangkat\"",
+    "ui.overview.charts.devreg.slices.2_hariini.label": "'Hari Ini'",
+    "ui.overview.charts.devreg.slices.2_hariini.color": "\"#2563EB\"",
+    "ui.overview.charts.devreg.slices.3_minggu.label": "'7 Hari Terakhir'",
+    "ui.overview.charts.devreg.slices.3_minggu.color": "\"#38BDF8\"",
+    "ui.overview.charts.devreg.slices.4_bulan.label": "'30 Hari Terakhir'",
+    "ui.overview.charts.devreg.slices.4_bulan.color": "\"#94A3B8\"",
+  };
+  for (const c of gacsConfig)
+    if (Object.prototype.hasOwnProperty.call(UBAH_OVERVIEW, c._id))
+      c.value = UBAH_OVERVIEW[c._id];
+  const HAPUS_OVERVIEW_PREFIX = [
+    "ui.overview.charts.PON Power.", "ui.overview.charts.temp.",
+    "ui.overview.charts.Access Type.",
+    "ui.overview.charts.online.slices.4_past24h.",
+    "ui.overview.charts.online.slices.5_past3d.",
+    "ui.overview.charts.online.slices.6_past7d.",
+    "ui.overview.charts.online.slices.7_past30d.",
+    "ui.overview.charts.ont-type.slices.3_Xpon.",
+    "ui.overview.charts.ont-type.slices.4_TOTO.",
+    "ui.overview.charts.ont-type.slices.6_Mikrotik.",
+  ];
+  const HAPUS_OVERVIEW_ID = [
+    // Referensi grup ke chart yang dihapus (daftar chart per grup).
+    "ui.overview.groups.1_status.charts.1",
+    "ui.overview.groups.1_status.charts.2",
+    "ui.overview.groups.2_register.charts.2",
+  ];
+  const idOverviewDihapus = gacsConfig
+    .filter(c => HAPUS_OVERVIEW_PREFIX.some(p => c._id.startsWith(p)) || HAPUS_OVERVIEW_ID.includes(c._id))
+    .map(c => c._id);
+  for (let i = gacsConfig.length - 1; i >= 0; i--)
+    if (HAPUS_OVERVIEW_PREFIX.some(p => gacsConfig[i]._id.startsWith(p)) || HAPUS_OVERVIEW_ID.includes(gacsConfig[i]._id))
+      gacsConfig.splice(i, 1);
   // Kolom TX tambahan (slot 17, setelah kolom terakhir GACS): daya
   // pancar ONT dari VP TXPower repo ini — pasangan kolom RX (slot 7),
   // supaya diagnosa optik dua arah terlihat berdampingan di daftar
@@ -145,12 +203,25 @@ async function main() {
     { _id: "ui.index.17.parameter", value: "VirtualParameters.TXPower" },
     { _id: "ui.index.17.type", value: "'container'" },
     { _id: "ui.index.17.components.0.type", value: "'parameter'" },
+    // Irisan penutup desain ulang Overview: pelengkap irisan bawaan
+    // agar donut Status dan Registrasi utuh (batasnya menempel persis
+    // pada batas irisan sebelumnya).
+    { _id: "ui.overview.charts.online.slices.3_lama.label", value: "\"Offline > 24 Jam\"" },
+    { _id: "ui.overview.charts.online.slices.3_lama.color", value: "\"#EF4444\"" },
+    { _id: "ui.overview.charts.online.slices.3_lama.filter", value: "Events.Inform < (NOW() - 5 * 60 * 1000) - (24 * 60 * 60 * 1000)" },
+    { _id: "ui.overview.charts.devreg.slices.5_lama.label", value: "'> 30 Hari'" },
+    { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
+    { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
   );
   for (const c of gacsConfig)
     await db.collection("config").replaceOne({ _id: c._id }, c, { upsert: true });
   if (idDotDihapus.length) {
     await db.collection("config").deleteMany({ _id: { $in: idDotDihapus } });
     console.log(`indikator titik RX/Temp dihapus dari config: ${idDotDihapus.join(", ")}`);
+  }
+  if (idOverviewDihapus.length) {
+    await db.collection("config").deleteMany({ _id: { $in: idOverviewDihapus } });
+    console.log(`desain ulang Overview: ${idOverviewDihapus.length} entri chart/irisan lama dihapus dari config`);
   }
   console.log(`config UI resmi (basis GACS) terpasang: ${gacsConfig.length} entri`);
 
