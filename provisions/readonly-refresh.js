@@ -36,6 +36,18 @@ declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection
 declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration", {path: hourly});
 declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANPPPConnection.*.*", {path: hourly, value: hourly});
 declare("InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*.WANIPConnection.*.*", {path: hourly, value: hourly});
+// Objek optik vendor setingkat WANDevice (X_FH_GponInterfaceConfig,
+// X_CT-COM_GponInterfaceConfig, X_CMCC_*, X_CU_*) beserta
+// WANCommonInterfaceConfig: daunnya — RXPower, TXPower,
+// TransceiverTemperature, WANAccessType — TIDAK berada di bawah
+// WANConnectionDevice, jadi declare WAN di atas tidak pernah
+// mengambil nilainya. Pada ONT yang optiknya juga tampil lewat
+// DeviceInfo.XponInterface (FiberHome) kekosongan ini tertutup, tapi
+// pada ZICG B4E46B-F613-ZICG276F5239 simpul optiknya ter-cache tanpa
+// _value sehingga VP optik (RXPower/TXPower/gettemp/getponmode)
+// tidak pernah terisi. Pola *.*.* mencakup semua objek setingkat
+// WANDevice sekaligus. (Perintah user 2026-11-28.)
+declare("InternetGatewayDevice.WANDevice.*.*.*", {path: hourly, value: hourly});
 // Statistik trafik per koneksi WAN (Bytes/Packets terkirim-diterima).
 // Stats.* adalah sub-objek di bawah level yang di-declare di atas, jadi
 // sebelumnya tidak pernah terambil. Baris IP ditambahkan juga untuk
