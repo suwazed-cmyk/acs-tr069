@@ -39,6 +39,13 @@ memastikan basis VPS mutakhir sebelum GenieACS dipasang:
 sudo apt update && sudo apt upgrade -y
 ```
 
+Opsional — bersih-bersih paket yatim yang sudah tidak terpakai setelah
+upgrade:
+
+```bash
+sudo apt autoremove -y
+```
+
 Bila upgrade membawa kernel baru, `sudo reboot` sekali, lalu jalankan
 satu baris ini:
 
