@@ -17,11 +17,21 @@ const minutes = Date.now(60000);
 
 // --- Parameter dasar ONT (TR-098) ---
 declare("InternetGatewayDevice.DeviceInfo.*", {path: daily, value: daily});
-// DeviceInfo.*.* mengambil daun sub-objek DeviceInfo — terutama
-// DeviceInfo.XponInterface.* (RXPower, TXPower, tegangan & arus bias
-// laser). Tanpa ini, objek XponInterface hanya ter-cache sebagai simpul
-// kosong dan daun optiknya tidak tampil. (Disetujui user 2026-11-28.)
-declare("InternetGatewayDevice.DeviceInfo.*.*", {path: hourly, value: hourly});
+// Daun sub-objek DeviceInfo yang benar-benar dipakai hanyalah
+// XponInterface.* (RXPower, TXPower, tegangan & arus bias laser) —
+// declare dipersempit ke objek itu saja. Declare lebar
+// DeviceInfo.*.* dicoba 2026-11-28 dan terbukti berbahaya: pada ONT
+// CT-COM (ZICG F613) DeviceInfo memuat belasan sub-objek
+// X_CT-COM_* yang penemuan namanya (GetParameterNames) tidak pernah
+// selesai di dalam sesi — sesi readonly selalu mati oleh batas
+// 255 RPC sebelum VP sempat dievaluasi (terbukti dari dump debug
+// CWMP: ratusan GPN didominasi DeviceInfo.X_CT-COM_*). VP lain
+// yang membaca daun DeviceInfo (kredensial web/telecom) menyatakan
+// inputnya sendiri saat dievaluasi, jadi tidak tergantung declare
+// lebar ini.
+declare("InternetGatewayDevice.DeviceInfo.XponInterface", {path: hourly});
+declare("InternetGatewayDevice.DeviceInfo.XponInterface.*", {path: hourly, value: hourly});
+declare("InternetGatewayDevice.DeviceInfo.XponInterface.*.*", {path: hourly, value: hourly});
 // Parameter optik Huawei/Alcatel di level IGD (bukan DeviceInfo).
 declare("InternetGatewayDevice.X_ALU_OntOpticalParam.*", {path: hourly, value: hourly});
 declare("InternetGatewayDevice.ManagementServer.*", {path: daily, value: daily});
