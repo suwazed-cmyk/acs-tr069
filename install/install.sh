@@ -49,6 +49,11 @@ if ! grep -q '^GENIEACS_UI_JWT_SECRET=.\{16,\}' /opt/genieacs/genieacs.env; then
 fi
 chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 
+echo "==> Tema modern UI resmi (murni tampilan — theme/apply-theme.sh)"
+# Menempelkan theme/genieacs-theme.css ke app-*.css paket npm. Bila
+# gagal, instalasi TETAP lanjut dengan UI bawaan (tema bukan fungsi).
+bash "$REPO_DIR/theme/apply-theme.sh" || echo "PERINGATAN: tema gagal dipasang — UI tetap bawaan GenieACS, instalasi dilanjutkan."
+
 echo "==> Unit systemd"
 cp "$SCRIPT_DIR/systemd/"*.service /etc/systemd/system/
 systemctl daemon-reload

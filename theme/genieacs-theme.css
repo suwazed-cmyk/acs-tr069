@@ -1,0 +1,208 @@
+/* =====================================================================
+   GENIEACS-THEME-ACS-TR069 — Tema modern untuk UI resmi GenieACS 1.2.x
+   Repo: suwazed-cmyk/acs-tr069 (theme/genieacs-theme.css)
+
+   Cara kerja: berkas ini DITEMPEL di akhir app-*.css milik paket npm
+   genieacs (public/) oleh theme/apply-theme.sh. Murni tampilan —
+   tidak mengubah perilaku, data, atau config apa pun. Karena ditempel
+   paling akhir, aturan di sini menang atas aturan bawaan dengan
+   kekhususan (specificity) yang sama.
+
+   Palet bawaan GenieACS (beige/krem + teal tua) diganti slate/biru:
+   variabel --color1..5 dipakai di hampir seluruh UI, jadi sebagian
+   besar perubahan cukup lewat variabel; sisanya override terarah.
+
+   Menghapus tema: pulihkan app-*.css dari cadangan
+   app-*.css.bak-acs-tr069 di folder yang sama, lalu restart
+   genieacs-ui. Atau jalankan theme/apply-theme.sh --restore.
+   ===================================================================== */
+
+/* --- 1. Variabel warna: slate + biru (mengganti beige/teal bawaan) --- */
+:root {
+  --color1: #e2e8f0; /* slate-200: garis tepi */
+  --color2: #94a3b8; /* slate-400: elemen sekunder */
+  --color3: #ffffff; /* permukaan: input, kartu, hover */
+  --color4: #2563eb; /* blue-600: aksen, tautan, tombol */
+  --color5: #0f172a; /* slate-900: teks utama */
+}
+
+/* --- 2. Dasar: font modern + latar abu terang --- */
+body, input, button, select, option, textarea {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+body {
+  background-color: #f1f5f9; /* slate-100 */
+  color: var(--color5);
+  font-size: 14.5px;
+}
+::selection {
+  background-color: #bfdbfe;
+}
+a {
+  color: var(--color4);
+}
+
+/* --- 3. Header putih bersih (bawaan: krem #f2eddf) --- */
+#header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+#header > .logo > .version {
+  color: #64748b;
+}
+#header > .user-menu {
+  color: #334155;
+}
+/* Tab navigasi: pil lembut; aktif = biru muda + teks biru tegas */
+#header > nav > ul > li {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+  margin: 0 2px 4px;
+}
+#header > nav > ul > li > a,
+#header > nav > ul > li > a:visited,
+#header > nav > ul > li > a:hover {
+  color: #334155;
+  text-decoration: none;
+  display: inline-block;
+  padding: 0.45em 0.9em;
+}
+#header > nav > ul > li:hover {
+  background-color: #f8fafc;
+}
+#header > nav > ul > li.active {
+  background-color: #eff6ff;
+}
+#header > nav > ul > li.active > a {
+  color: var(--color4);
+  font-weight: 600;
+}
+
+/* --- 4. Konten & judul --- */
+#content {
+  margin: 16px;
+}
+h2 {
+  letter-spacing: -0.01em;
+}
+.page-overview > h1 {
+  font-size: 150%;
+  letter-spacing: -0.02em;
+  color: var(--color5);
+}
+
+/* --- 5. Overview: setiap chart jadi kartu putih --- */
+.overview-chart-group {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pie-chart {
+  background-color: #ffffff;
+  border: 1px solid var(--color1);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  padding: 18px 26px;
+  margin: 10px;
+}
+.pie-chart > .legend {
+  color: #334155;
+}
+
+/* --- 6. Tabel: kartu putih, kepala abu lembut, baris lapang --- */
+table.table {
+  background-color: #ffffff;
+  border: 1px solid var(--color1);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+table.table table.table {
+  box-shadow: none;
+  border-radius: 8px;
+}
+table.table th {
+  background-color: #f8fafc;
+  color: #475569;
+  text-transform: uppercase;
+  font-size: 82%;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color1);
+  padding: 0.55em 0.7em;
+}
+table.table td {
+  padding: 0.5em 0.7em;
+  border-bottom: 1px solid #f1f5f9;
+}
+table.table.highlight > tbody > tr:hover {
+  background-color: #f8fafc;
+}
+table.parameter-list th {
+  color: #475569;
+}
+
+/* --- 7. Tombol: sudut modern, primer biru solid --- */
+input[type="button"],
+button {
+  border: 1px solid var(--color1);
+  background-color: #ffffff;
+  color: #1e293b;
+  border-radius: 8px;
+  padding: 0.32em 0.75em;
+  font-weight: 500;
+  cursor: pointer;
+}
+:is(input[type="button"], button):hover:enabled {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+:is(input[type="button"], button).primary {
+  background-color: var(--color4);
+  border-color: var(--color4);
+  color: #ffffff;
+}
+:is(input[type="button"], button).primary:hover:enabled {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+:is(input[type="button"], button).critical {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+:is(input[type="button"], button).critical:hover:enabled {
+  background-color: #fee2e2;
+}
+
+/* --- 8. Kolom isian: putih, sudut 8px, cincin fokus biru --- */
+.CodeMirror,
+textarea,
+select,
+input {
+  border-radius: 8px;
+  background-color: #ffffff;
+  padding: 0.42em 0.6em;
+}
+:is(.CodeMirror, textarea, select, input):focus {
+  border-color: var(--color4);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  outline: none;
+}
+
+/* --- 9. Menu samping (halaman Admin/Config): aktif biru muda --- */
+#side-menu {
+  border-right: 1px solid var(--color1);
+}
+#side-menu > ul > li > a {
+  border-radius: 8px;
+  margin: 4px 8px 4px 0;
+  color: #334155;
+}
+#side-menu > ul > li > a:hover {
+  background-color: #f8fafc;
+}
+#side-menu > ul > li.active > a {
+  background-color: #eff6ff;
+  color: var(--color4);
+}
