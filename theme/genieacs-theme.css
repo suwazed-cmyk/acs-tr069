@@ -371,3 +371,111 @@ span.tag.writable {
   border-style: dashed;
   border-color: #cbd5e1;
 }
+
+/* --- 14. Hover tautan: teks tidak tertutup blok biru (2026-11-28) ---
+   CSS bawaan punya aturan umum a:hover { color:#fff; background:
+   var(--color4) } untuk SEMUA tautan. Di tema ini warna teks tautan
+   SN sudah biru (aturan table td a), jadi saat kursor di atas SN,
+   latar biru bawaan menutupi teks biru di atasnya — terlihat seperti
+   blok biru kosong. Latar hover dimatikan untuk tautan konten;
+   tautan menu header dan menu samping punya aturan hover sendiri
+   yang lebih spesifik sehingga tidak ikut berubah. */
+a:hover {
+  background-color: transparent;
+}
+
+/* --- 15. Overview: kartu utuh per chart, pie lebih ramping ---
+   Struktur bawaan: .overview-chart-group > .overview-chart > h2 +
+   .pie-chart. Kartu dipindah ke .overview-chart supaya judul chart
+   ikut di dalam kartu (sebelumnya judul di luar, kartu hanya berisi
+   pie+legenda), ukuran pie dibatasi, dan legenda jadi baris rapi. */
+.page-overview > h1 {
+  font-size: 170%;
+  font-weight: 700;
+  margin: 12px 0 2px;
+}
+.overview-chart-group {
+  gap: 18px;
+  padding: 8px 4px 16px;
+  align-items: stretch;
+}
+.overview-chart {
+  background-color: #ffffff;
+  border: 1px solid var(--color1);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  padding: 20px 26px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.overview-chart > h2 {
+  margin: 0 0 4px;
+  font-size: 1.12rem;
+  color: var(--color5);
+}
+.page-overview .pie-chart {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 6px 0 0;
+}
+.pie-chart > svg {
+  width: 215px;
+  height: 215px;
+}
+.pie-chart > .legend {
+  margin: 12px 0 0;
+  width: 100%;
+}
+.pie-chart > .legend > .legend-line {
+  display: flex;
+  align-items: center;
+  padding: 4px 2px;
+  border-top: 1px solid #f1f5f9;
+}
+.pie-chart > .legend > .legend-line:first-child {
+  border-top: none;
+}
+.pie-chart > .legend > .legend-line > .color {
+  border: none;
+  border-radius: 4px;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  flex: none;
+}
+.pie-chart > .legend > .legend-line a {
+  font-weight: 700;
+  color: var(--color4);
+  text-decoration: none;
+}
+.pie-chart > .legend > .legend-line a:hover {
+  text-decoration: underline;
+}
+
+/* --- 16. Logo header diganti teks "ACS-Pro" ---
+   Logo bawaan adalah satu berkas gambar SVG (ikon + tulisan
+   genieacs menyatu) di #header > .logo > img. Gambar disembunyikan
+   dan diganti teks lewat ::before; nomor versi bawaan di bawahnya
+   tetap ditampilkan. Murni CSS, berkas aplikasi tidak diubah. */
+#header > .logo > img {
+  display: none;
+}
+#header > .logo {
+  padding: 14px 18px 24px 16px;
+}
+#header > .logo::before {
+  content: "ACS-Pro";
+  display: inline-block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--color4);
+}
+#header > .logo > .version {
+  right: 18px;
+  bottom: 7px;
+}
