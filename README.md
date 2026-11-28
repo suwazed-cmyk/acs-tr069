@@ -29,8 +29,18 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 
 ## Instalasi — cukup SATU perintah, dengan progress bar
 
-Di VPS Ubuntu 22.04/24.04 atau Debian 12 (login sebagai root / pakai sudo),
-jalankan satu baris ini saja:
+Di VPS Ubuntu 22.04/24.04 atau Debian 12 (login sebagai root / pakai sudo).
+
+**Sebelum memulai (disarankan):** segarkan dulu paket sistem — installer
+sendiri tetap menjalankan `apt update` pada tahap awalnya, langkah ini
+memastikan basis VPS mutakhir sebelum GenieACS dipasang:
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+Bila upgrade membawa kernel baru, `sudo reboot` sekali, lalu jalankan
+satu baris ini:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install.sh | sudo bash

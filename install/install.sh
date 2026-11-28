@@ -107,11 +107,6 @@ t_env() {
   fi
   chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 }
-t_tema() {
-  # Tema modern UI resmi (murni tampilan — theme/apply-theme.sh).
-  # Bila gagal, instalasi TETAP lanjut dengan UI bawaan.
-  bash "$REPO_DIR/theme/apply-theme.sh" || echo "PERINGATAN: tema gagal dipasang — UI tetap bawaan GenieACS, instalasi dilanjutkan."
-}
 t_systemd() {
   cp "$SCRIPT_DIR/systemd/"*.service /etc/systemd/system/
   systemctl daemon-reload
@@ -136,7 +131,6 @@ langkah "Memasang Node.js 20"          25 t_node
 langkah "Memasang MongoDB 7.0"         50 t_mongo
 langkah "Memasang GenieACS"            70 t_genieacs
 langkah "Menyiapkan user & environment" 76 t_env
-langkah "Memasang tema ACS-Pro"        80 t_tema
 langkah "Mengaktifkan layanan"         86 t_systemd
 langkah "Mengatur firewall"            88 t_firewall
 echo "    Impor konfigurasi dapat dilewati dengan: GENIEACS_SKIP_IMPORT=1"
