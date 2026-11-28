@@ -250,8 +250,8 @@ span.overview-dot:has(circle[fill="#EF4444"]) {
    Nilai RX tampil sebagai pill monospace seperti gambar referensi
    user. Warna pill mengikuti irisan chart 'rxpower' lewat titik
    penanda (overview-dot) yang disembunyikan di dalam pembungkus
-   span.rx-pill: hijau bila RX > -24 dBm, merah bila <= -24 dBm
-   (batas redaman tinggi pada referensi). */
+   span.rx-pill: hijau (bagus) bila RX > -24 dBm, kuning (waspada)
+   bila -28 s/d -24 dBm, merah (buruk) bila di bawah -28 dBm. */
 span.rx-pill {
   display: inline-flex;
   align-items: center;
@@ -274,10 +274,40 @@ span.rx-pill:has(circle[fill="#22C55E"]) span.parameter-value {
   border-color: #bbf7d0;
   color: #15803d;
 }
+span.rx-pill:has(circle[fill="#F59E0B"]) span.parameter-value {
+  background-color: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
 span.rx-pill:has(circle[fill="#EF4444"]) span.parameter-value {
   background-color: #fee2e2;
   border-color: #fecaca;
   color: #b91c1c;
+}
+
+/* --- 12. Ikon urut minimalis di judul kolom (2026-11-28) ---
+   Tombol urut bawaan UI adalah <button> polos berisi ikon SVG di
+   dalam th; gaya tombol umum tema (bingkai, latar, padding) tidak
+   boleh berlaku di sini karena membuat ikon besar dan menutupi teks
+   judul kolom. Diperkecil menjadi ikon polos di samping label. */
+table.table thead th button {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0 0 0 0.3em;
+  margin: 0;
+  line-height: 0;
+  color: #94a3b8;
+  vertical-align: middle;
+}
+table.table thead th button:hover:enabled {
+  background: none;
+  border: none;
+  color: var(--color4);
+}
+table.table thead th button svg {
+  width: 0.85em;
+  height: 0.85em;
 }
 
 /* SN ONT (dan tautan Show) sebagai tautan yang jelas ke halaman

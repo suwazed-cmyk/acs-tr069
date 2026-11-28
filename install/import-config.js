@@ -269,8 +269,7 @@ async function main() {
   //     komponen overview-dot penanda dari chart khusus 'rxpower'
   //     (tidak masuk grup Overview mana pun, jadi tidak tampil sebagai
   //     chart). Tema menyembunyikan titiknya dan mewarnai pill nilai
-  //     mengikuti warna irisannya: merah bila RX <= -24 dBm (batas
-  //     "redaman tinggi" pada referensi), hijau bila di atasnya.
+  //     mengikuti warna irisannya (tiga kategori: hijau/kuning/merah).
   //     Filter memakai trik koersi `* 1` karena evaluator ekspresi
   //     GenieACS membandingkan string secara leksikografis bila
   //     literalnya string, dan tidak mengonversi bila tipenya beda —
@@ -282,12 +281,18 @@ async function main() {
     { _id: "ui.index.8.components.1.type", value: "'overview-dot'" },
     { _id: "ui.index.8.components.1.chart", value: "'rxpower'" },
     { _id: "ui.overview.charts.rxpower.label", value: "'RX Power'" },
-    { _id: "ui.overview.charts.rxpower.slices.1_lemah.label", value: "''" },
-    { _id: "ui.overview.charts.rxpower.slices.1_lemah.color", value: "\"#EF4444\"" },
-    { _id: "ui.overview.charts.rxpower.slices.1_lemah.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 <= -24" },
-    { _id: "ui.overview.charts.rxpower.slices.2_baik.label", value: "''" },
-    { _id: "ui.overview.charts.rxpower.slices.2_baik.color", value: "\"#22C55E\"" },
-    { _id: "ui.overview.charts.rxpower.slices.2_baik.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
+    // Tiga kategori pill RX (permintaan user 2026-11-28): Bagus
+    // (hijau) di atas -24 dBm, Waspada (kuning) -28 s/d -24 dBm,
+    // Buruk (merah) di bawah -28 dBm.
+    { _id: "ui.overview.charts.rxpower.slices.1_buruk.label", value: "''" },
+    { _id: "ui.overview.charts.rxpower.slices.1_buruk.color", value: "\"#EF4444\"" },
+    { _id: "ui.overview.charts.rxpower.slices.1_buruk.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 < -28" },
+    { _id: "ui.overview.charts.rxpower.slices.2_waspada.label", value: "''" },
+    { _id: "ui.overview.charts.rxpower.slices.2_waspada.color", value: "\"#F59E0B\"" },
+    { _id: "ui.overview.charts.rxpower.slices.2_waspada.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 >= -28 AND VirtualParameters.RXPower * 1 <= -24" },
+    { _id: "ui.overview.charts.rxpower.slices.3_bagus.label", value: "''" },
+    { _id: "ui.overview.charts.rxpower.slices.3_bagus.color", value: "\"#22C55E\"" },
+    { _id: "ui.overview.charts.rxpower.slices.3_bagus.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
   ];
   for (const d of DOC_TAMBAHAN) {
     const ada = gacsConfig.find(c => c._id === d._id);
@@ -299,6 +304,13 @@ async function main() {
     "ui.overview.charts.online.slices.3_lama.label",
     "ui.overview.charts.online.slices.3_lama.color",
     "ui.overview.charts.online.slices.3_lama.filter",
+    // Irisan chart 'rxpower' versi dua kategori (diganti tiga kategori).
+    "ui.overview.charts.rxpower.slices.1_lemah.label",
+    "ui.overview.charts.rxpower.slices.1_lemah.color",
+    "ui.overview.charts.rxpower.slices.1_lemah.filter",
+    "ui.overview.charts.rxpower.slices.2_baik.label",
+    "ui.overview.charts.rxpower.slices.2_baik.color",
+    "ui.overview.charts.rxpower.slices.2_baik.filter",
   ];
   // Seluruh ui.index.* di database dihapus lalu ditulis ulang dari set
   // final di atas. Upsert saja tidak cukup: doc pada penomoran lama

@@ -57,9 +57,10 @@ kecuali kolom/tampilan device GACS.
   Show), dan nilai RX tampil sebagai pill berwarna mengikuti gambar
   referensi: kolom RX dibungkus `span.rx-pill` berisi titik penanda
   chart khusus `rxpower` (di luar grup Overview) yang disembunyikan
-  tema; warna pill dari warna irisan (merah bila RX ≤ −24 dBm, hijau
-  bila di atasnya; filter memakai koersi `* 1` agar perbandingannya
-  numerik, bukan leksikografis).
+  tema; warna pill dari warna irisan dalam tiga kategori (hijau
+  "bagus" bila RX > −24 dBm, kuning "waspada" bila −28 s/d −24 dBm,
+  merah "buruk" bila di bawah −28 dBm; filter memakai koersi `* 1`
+  agar perbandingannya numerik, bukan leksikografis).
 
 ## Kenapa beralih
 
