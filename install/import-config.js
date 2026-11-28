@@ -161,15 +161,13 @@ async function main() {
     "ui.overview.charts.online.slices.2_past5m.label": "\"Offline\"",
     "ui.overview.charts.online.slices.2_past5m.color": "\"#EF4444\"",
     "ui.overview.charts.ont-type.label": "\"Merek Perangkat\"",
-    "ui.overview.charts.ont-type.slices.1_Huawei.color": "\"#2563EB\"",
-    "ui.overview.charts.ont-type.slices.2_Fiberhome.color": "\"#0EA5E9\"",
-    "ui.overview.charts.ont-type.slices.5_ZTE.color": "\"#64748B\"",
-    "ui.overview.charts.ont-type.slices.7_Other.label": "'Lainnya'",
-    "ui.overview.charts.ont-type.slices.7_Other.color": "\"#CBD5E1\"",
-    // Filter Lainnya bawaan GACS meniadakan keenam merek lama sehingga
-    // unit ZICG/Totolink/MikroTik tidak masuk irisan mana pun; versi
-    // ini meniadakan hanya tiga merek bernama -> sisanya pasti Lainnya.
-    "ui.overview.charts.ont-type.slices.7_Other.filter": "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZTE\"",
+    // Ketiga chart kini SATU grup (satu baris di halaman Overview,
+    // permintaan user 2026-11-28): grup 1_status menampung online +
+    // ont-type + devreg; grup 2_register dihapus seluruhnya (lihat
+    // HAPUS_OVERVIEW_PREFIX). Referensi charts.1/charts.2 grup 1 yang
+    // semula menunjuk chart terhapus kini diisi dua chart ini.
+    "ui.overview.groups.1_status.charts.1": "'ont-type'",
+    "ui.overview.groups.1_status.charts.2": "'devreg'",
     "ui.overview.charts.devreg.label": "\"Registrasi Perangkat\"",
     "ui.overview.charts.devreg.slices.2_hariini.label": "'Hari Ini'",
     "ui.overview.charts.devreg.slices.2_hariini.color": "\"#2563EB\"",
@@ -191,13 +189,17 @@ async function main() {
     "ui.overview.charts.ont-type.slices.3_Xpon.",
     "ui.overview.charts.ont-type.slices.4_TOTO.",
     "ui.overview.charts.ont-type.slices.6_Mikrotik.",
+    // Grup kedua Overview dihapus: ketiga chart pindah ke grup
+    // 1_status (satu baris). Irisan Merek versi penomoran lama juga
+    // dihapus — diganti set irisan baru urutan jumlah terbanyak
+    // (lihat doc tambahan di bawah).
+    "ui.overview.groups.2_register.",
+    "ui.overview.charts.ont-type.slices.1_Huawei.",
+    "ui.overview.charts.ont-type.slices.2_Fiberhome.",
+    "ui.overview.charts.ont-type.slices.5_ZTE.",
+    "ui.overview.charts.ont-type.slices.7_Other.",
   ];
-  const HAPUS_OVERVIEW_ID = [
-    // Referensi grup ke chart yang dihapus (daftar chart per grup).
-    "ui.overview.groups.1_status.charts.1",
-    "ui.overview.groups.1_status.charts.2",
-    "ui.overview.groups.2_register.charts.2",
-  ];
+  const HAPUS_OVERVIEW_ID = [];
   const idOverviewDihapus = gacsConfig
     .filter(c => HAPUS_OVERVIEW_PREFIX.some(p => c._id.startsWith(p)) || HAPUS_OVERVIEW_ID.includes(c._id))
     .map(c => c._id);
@@ -225,6 +227,28 @@ async function main() {
     { _id: "ui.overview.charts.devreg.slices.5_lama.label", value: "'> 30 Hari'" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.color", value: "\"#CBD5E1\"" },
     { _id: "ui.overview.charts.devreg.slices.5_lama.filter", value: "Events.Registered < (NOW() - 5 * 60 * 1000) - (24 * 30 * 60 * 60 * 1000)" },
+    // Irisan chart Merek Perangkat dengan penomoran BARU mengikuti
+    // jumlah perangkat terbanyak di armada (permintaan user
+    // 2026-11-28): UI resmi menggambar irisan & legenda mengikuti
+    // urutan kunci irisan dan TIDAK punya pengurutan otomatis menurut
+    // jumlah, jadi urutannya ditetapkan di sini — FiberHome (17),
+    // Lainnya (2), Huawei (1), ZTE (0) per armada 2026-11-28. Bila
+    // komposisi armada berubah jauh, urutan ini perlu disesuaikan.
+    // Filter Lainnya meniadakan hanya tiga merek bernama (filter
+    // bawaan GACS meniadakan enam merek lama sehingga unit
+    // ZICG/Totolink/MikroTik tidak masuk irisan mana pun).
+    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.label", value: "'FiberHome'" },
+    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.ont-type.slices.1_Fiberhome.filter", value: "DeviceID.Manufacturer = \"FiberHome\"" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.label", value: "'Lainnya'" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.color", value: "\"#CBD5E1\"" },
+    { _id: "ui.overview.charts.ont-type.slices.2_Lainnya.filter", value: "DeviceID.Manufacturer <> \"Huawei Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"EcomTech Technologies Co., Ltd\" AND DeviceID.Manufacturer <> \"FiberHome\" AND DeviceID.Manufacturer <> \"ZTE\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.label", value: "'Huawei'" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.color", value: "\"#2563EB\"" },
+    { _id: "ui.overview.charts.ont-type.slices.3_Huawei.filter", value: "DeviceID.Manufacturer = \"Huawei Technologies Co., Ltd\" OR DeviceID.Manufacturer = \"EcomTech Technologies Co., Ltd\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.label", value: "'ZTE'" },
+    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.color", value: "\"#64748B\"" },
+    { _id: "ui.overview.charts.ont-type.slices.4_ZTE.filter", value: "DeviceID.Manufacturer = \"ZTE\"" },
   );
   // --- Susunan kolom daftar perangkat mengikuti desain referensi user
   // (disetujui 2026-11-28: "dekati semirip mungkin di UI resmi") ---

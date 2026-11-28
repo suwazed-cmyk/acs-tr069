@@ -27,7 +27,7 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 | [docs/10-ui-resmi-kolom-filter.md](docs/10-ui-resmi-kolom-filter.md) | Kustomisasi aman UI resmi: kolom & filter halaman Devices |
 | [docs/11-basis-gacs-tanpa-autoconfig.md](docs/11-basis-gacs-tanpa-autoconfig.md) | Basis parameter GACS tanpa autoconfig: yang diambil & yang dibuang |
 
-## Instalasi — cukup SATU perintah, tanpa konfirmasi
+## Instalasi — cukup SATU perintah, dengan progress bar
 
 Di VPS Ubuntu 22.04/24.04 atau Debian 12 (login sebagai root / pakai sudo),
 jalankan satu baris ini saja:
@@ -36,8 +36,9 @@ jalankan satu baris ini saja:
 curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install.sh | sudo bash
 ```
 
-Tidak ada prompt, tidak ada tombol konfirmasi — semua berjalan otomatis
-sampai selesai:
+Pemasangan berjalan otomatis dengan progress bar 0–100% per tahap, tanpa
+pertanyaan apa pun — kecuali SATU tawaran opsional di paling akhir
+(memasang panel modern, jawab `[y/n]`; panel tetap paket terpisah):
 
 1. Repo ter-clone ke `/opt/tr069`; Node.js 20 + MongoDB 7.0 + GenieACS
    terpasang dan berjalan sebagai service systemd.
@@ -57,8 +58,9 @@ Setelah selesai:
 | UI resmi GenieACS | `http://<IP-SERVER>:3000` | `admin` / `admin` — **ganti setelah login pertama** |
 | CWMP (untuk ONT) | `http://<IP-SERVER>:7547` | lihat `TR069-CREDENTIALS.txt` |
 
-**Panel modern dipasang TERPISAH** (tidak ikut installer utama), juga satu
-perintah:
+**Panel modern dipasang TERPISAH** (tidak ikut installer utama). Di akhir
+installer utama panel ini ditawarkan sekali (`[y/n]`); bisa juga dipasang
+kapan pun secara manual, juga satu perintah dengan progress bar sendiri:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install-panel.sh | sudo bash

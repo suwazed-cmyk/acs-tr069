@@ -398,6 +398,10 @@ a:hover {
   gap: 18px;
   padding: 8px 4px 16px;
   align-items: stretch;
+  /* Ketiga chart SATU baris (permintaan user 2026-11-28): importer
+     menaruhnya dalam satu grup dan kartu-kartunya berbagi lebar
+     sama rata tanpa turun ke baris berikutnya. */
+  flex-wrap: nowrap;
 }
 .overview-chart {
   background-color: #ffffff;
@@ -408,6 +412,8 @@ a:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
 }
 .overview-chart > h2 {
   margin: 0 0 4px;
@@ -423,7 +429,8 @@ a:hover {
 }
 .pie-chart > svg {
   width: 215px;
-  height: 215px;
+  max-width: 100%;
+  height: auto;
 }
 .pie-chart > .legend {
   margin: 12px 0 0;

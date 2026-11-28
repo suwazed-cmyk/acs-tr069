@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================
-#  acs-tr069 — Installer SATU PERINTAH, tanpa konfirmasi apa pun.
+#  acs-tr069 — Installer SATU PERINTAH dengan progress bar 0-100%.
 #
 #  Jalankan di VPS Ubuntu 22.04/24.04 atau Debian 12 (sebagai root):
 #
 #    curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acs-tr069/main/install.sh | sudo bash
 #
-#  Yang terjadi setelah perintah itu (semua otomatis, tanpa prompt):
+#  Yang terjadi setelah perintah itu (otomatis; satu tawaran opsional
+#  memasang panel muncul di paling akhir, jawab [y/n]):
 #    1. Repo ini di-clone ke /opt/acs-tr069
 #    2. Node.js 20 + MongoDB 7.0 + GenieACS terpasang & jalan (systemd)
 #    3. Mode final ter-import: provision tr069-only + preset bootstrap +
