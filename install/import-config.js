@@ -157,7 +157,7 @@ async function main() {
   // sini (tetap dikelola aturan jendela otomatis di atas).
   const UBAH_OVERVIEW = {
     "ui.overview.charts.online.label": "\"Status Perangkat\"",
-    "ui.overview.charts.online.slices.1_onlineNow.color": "\"#22C55E\"",
+    "ui.overview.charts.online.slices.1_onlineNow.color": "\"#10B981\"",
     "ui.overview.charts.online.slices.2_past5m.label": "\"Offline\"",
     "ui.overview.charts.online.slices.2_past5m.color": "\"#EF4444\"",
     "ui.overview.charts.ont-type.label": "\"Merek Perangkat\"",
@@ -264,7 +264,7 @@ async function main() {
     { _id: "ui.overview.charts.ont-type.slices.4_Xpon.color", value: "\"#F59E0B\"" },
     { _id: "ui.overview.charts.ont-type.slices.4_Xpon.filter", value: "DeviceID.Manufacturer = \"ZICG\"" },
     { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.label", value: "'MikroTik'" },
-    { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.color", value: "\"#DC2626\"" },
+    { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.color", value: "\"#EF4444\"" },
     { _id: "ui.overview.charts.ont-type.slices.5_MikroTik.filter", value: "DeviceID.Manufacturer = \"MikroTik\"" },
     { _id: "ui.overview.charts.ont-type.slices.6_Totolink.label", value: "'Totolink'" },
     { _id: "ui.overview.charts.ont-type.slices.6_Totolink.color", value: "\"#6366F1\"" },
@@ -276,10 +276,10 @@ async function main() {
     // bawaan GACS sehat dan dipertahankan apa adanya).
     { _id: "ui.overview.charts.pon.label", value: "'PON'" },
     { _id: "ui.overview.charts.pon.slices.1_GPON.label", value: "'GPON'" },
-    { _id: "ui.overview.charts.pon.slices.1_GPON.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.pon.slices.1_GPON.color", value: "\"#2563EB\"" },
     { _id: "ui.overview.charts.pon.slices.1_GPON.filter", value: "VirtualParameters.getponmode = \"GPON\" OR VirtualParameters.getponmode = \"X_CU_GPON\"" },
     { _id: "ui.overview.charts.pon.slices.2_EPON.label", value: "'EPON'" },
-    { _id: "ui.overview.charts.pon.slices.2_EPON.color", value: "\"#8B5CF6\"" },
+    { _id: "ui.overview.charts.pon.slices.2_EPON.color", value: "\"#0EA5E9\"" },
     { _id: "ui.overview.charts.pon.slices.2_EPON.filter", value: "VirtualParameters.getponmode = \"EPON\" OR VirtualParameters.getponmode = \"X_CU_EPON\"" },
     { _id: "ui.overview.charts.pon.slices.3_Ethernet.label", value: "'Ethernet'" },
     { _id: "ui.overview.charts.pon.slices.3_Ethernet.color", value: "\"#64748B\"" },
@@ -290,7 +290,7 @@ async function main() {
     // dengan trik koersi * 1 dan penjaga "N/A" seperti chart rxpower.
     { _id: "ui.overview.charts.rxchart.label", value: "'Optical RX'" },
     { _id: "ui.overview.charts.rxchart.slices.1_bagus.label", value: "'Bagus'" },
-    { _id: "ui.overview.charts.rxchart.slices.1_bagus.color", value: "\"#22C55E\"" },
+    { _id: "ui.overview.charts.rxchart.slices.1_bagus.color", value: "\"#10B981\"" },
     { _id: "ui.overview.charts.rxchart.slices.1_bagus.filter", value: "VirtualParameters.RXCategory = \"Bagus\"" },
     { _id: "ui.overview.charts.rxchart.slices.2_waspada.label", value: "'Waspada'" },
     { _id: "ui.overview.charts.rxchart.slices.2_waspada.color", value: "\"#F59E0B\"" },
@@ -304,10 +304,10 @@ async function main() {
     // trik * 1 + penjaga "N/A").
     { _id: "ui.overview.charts.suhu.label", value: "'Suhu Perangkat'" },
     { _id: "ui.overview.charts.suhu.slices.1_normal.label", value: "'Normal'" },
-    { _id: "ui.overview.charts.suhu.slices.1_normal.color", value: "\"#0EA5E9\"" },
+    { _id: "ui.overview.charts.suhu.slices.1_normal.color", value: "\"#10B981\"" },
     { _id: "ui.overview.charts.suhu.slices.1_normal.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp <= \"45\"" },
     { _id: "ui.overview.charts.suhu.slices.2_hangat.label", value: "'Hangat'" },
-    { _id: "ui.overview.charts.suhu.slices.2_hangat.color", value: "\"#FBBF24\"" },
+    { _id: "ui.overview.charts.suhu.slices.2_hangat.color", value: "\"#F59E0B\"" },
     { _id: "ui.overview.charts.suhu.slices.2_hangat.filter", value: "VirtualParameters.gettemp <> \"N/A\" AND VirtualParameters.gettemp > \"45\" AND VirtualParameters.gettemp < \"60\"" },
     { _id: "ui.overview.charts.suhu.slices.3_panas.label", value: "'Panas'" },
     { _id: "ui.overview.charts.suhu.slices.3_panas.color", value: "\"#F97316\"" },
@@ -366,6 +366,12 @@ async function main() {
   //     perkalian memaksa parseFloat sehingga perbandingannya numerik.
   const DOC_TAMBAHAN = [
     { _id: "ui.index.2.type", value: "'device-link'" },
+    // Fork v22 (permintaan user 2026-11-29): kolom ID (slot 5)
+    // menampilkan teks "none" redup bila ID PPPoE kosong, dan
+    // kolom SSID (slot 6) tidak bisa diedit inline dari tabel
+    // (edit SSID tetap bisa dari halaman detail perangkat).
+    { _id: "ui.index.5.emptyText", value: "'none'" },
+    { _id: "ui.index.6.noInlineEdit", value: "true" },
     { _id: "ui.index.2.components.0.type", value: "'parameter'" },
     { _id: "ui.index.8.element", value: "'span.rx-pill'" },
     { _id: "ui.index.8.components.1.type", value: "'overview-dot'" },
@@ -381,7 +387,7 @@ async function main() {
     { _id: "ui.overview.charts.rxpower.slices.2_waspada.color", value: "\"#F59E0B\"" },
     { _id: "ui.overview.charts.rxpower.slices.2_waspada.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 >= -28 AND VirtualParameters.RXPower * 1 <= -24" },
     { _id: "ui.overview.charts.rxpower.slices.3_bagus.label", value: "''" },
-    { _id: "ui.overview.charts.rxpower.slices.3_bagus.color", value: "\"#22C55E\"" },
+    { _id: "ui.overview.charts.rxpower.slices.3_bagus.color", value: "\"#10B981\"" },
     { _id: "ui.overview.charts.rxpower.slices.3_bagus.filter", value: "VirtualParameters.RXPower <> \"N/A\" AND VirtualParameters.RXPower * 1 > -24" },
   ];
   for (const d of DOC_TAMBAHAN) {
