@@ -1,0 +1,8 @@
+{
+  "id": "acstr069",
+  "name": "ACS TR-069",
+  "panelLogin": true,
+  "login": "genieacs-jwt",
+  "install": "install.sh --addon",
+  "public": []
+}

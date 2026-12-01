@@ -8,6 +8,19 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 > Parameter mengikuti (1) model data ONT — TR-098 vs TR-181, (2) merek/model ONT,
 > dan (3) Serial Number (SN) pemiliknya. Semua pola itu ada di repo ini.
 
+> **GenieACS asli.** Repo ini memasang GenieACS resmi dari npm **tanpa modifikasi kode**, plus
+> konfigurasi (provision, preset, virtual parameter). Butuh Summon ke ONT di belakang MikroTik yang
+> memakai **NETMAP** (IP virtual)? Pakai **[ACS-Pro](https://github.com/suwazed-cmyk/acspro)**, yaitu
+> GenieACS yang dimodifikasi dengan patch IP virtual. Keduanya **tidak bisa dipasang bersamaan**
+> di VPS yang sama.
+
+## Sebagai aplikasi panel Gerbangku
+
+Di [Gerbangku](https://github.com/suwazed-cmyk/gerbangku), ACS TR-069 dipasang dari menu **Aplikasi**
+(panel menjalankan `install.sh --addon`): UI GenieACS dibuka lewat panel dan cukup login di panel,
+ONT menghubungi CWMP lewat VPN panel sehingga port CWMP tidak dibuka ke internet. `install.sh`
+mandiri berhenti bila panel Gerbangku terdeteksi, kecuali dijalankan dengan `--paksa-mandiri`.
+
 ## Isi repo
 
 | Berkas | Isi |
