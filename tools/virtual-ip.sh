@@ -42,8 +42,9 @@ fail() { echo "[GAGAL] $*" >&2; exit 1; }
 npm_genie_version() {
   local f
   for f in /usr/lib/node_modules/genieacs/package.json /usr/local/lib/node_modules/genieacs/package.json; do
-    [[ -f "$f" ]] && { grep -oP '"version":\s*"\K[0-9.]+' "$f" | head -1; return; }
+    [[ -f "$f" ]] && { grep -oP '"version":\s*"\K[0-9.]+' "$f" | head -1; return 0; }
   done
+  return 0  # paket npm tidak ditemukan: build memakai v1.2.16
 }
 patched() { grep -q "^ExecStart=.*${APP_DIR}/" /etc/systemd/system/genieacs-cwmp.service 2>/dev/null; }
 cur_value() { grep -E "^${KEY}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- || true; }
