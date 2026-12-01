@@ -8,11 +8,22 @@ lengkap dengan daftar parameter, provision siap pakai, preset, dan virtual param
 > Parameter mengikuti (1) model data ONT — TR-098 vs TR-181, (2) merek/model ONT,
 > dan (3) Serial Number (SN) pemiliknya. Semua pola itu ada di repo ini.
 
-> **GenieACS asli.** Repo ini memasang GenieACS resmi dari npm **tanpa modifikasi kode**, plus
-> konfigurasi (provision, preset, virtual parameter). Butuh Summon ke ONT di belakang MikroTik yang
-> memakai **NETMAP** (IP virtual)? Pakai **[ACS-Pro](https://github.com/suwazed-cmyk/acspro)**, yaitu
-> GenieACS yang dimodifikasi dengan patch IP virtual. Keduanya **tidak bisa dipasang bersamaan**
-> di VPS yang sama.
+> **GenieACS asli + patch IP virtual.** Repo ini memasang GenieACS resmi dari npm (UI bawaan, tanpa
+> tema) plus konfigurasi (provision, preset, virtual parameter). Satu-satunya tambahan pada kode GenieACS
+> adalah **patch IP virtual** (opsional, nonaktif bawaan) agar **Summon** tetap jalan untuk ONT di belakang
+> MikroTik yang memakai **NETMAP** lewat VPN. Di jaringan lokal tanpa NETMAP patch ini tidak diperlukan.
+> Alternatifnya **[ACS-Pro](https://github.com/suwazed-cmyk/acspro)** (patch yang sama + tema & tambahan lain).
+> Keduanya **tidak bisa dipasang bersamaan** di VPS yang sama.
+
+## Patch IP virtual (NETMAP)
+
+```
+bash tools/virtual-ip.sh status            # lihat status
+bash tools/virtual-ip.sh set 10.20.0.0/20  # aktifkan untuk rentang IP virtual
+bash tools/virtual-ip.sh off               # nonaktifkan (GenieACS berperilaku asli)
+bash tools/virtual-ip.sh rollback          # kembali ke GenieACS tanpa patch
+```
+Bila dipasang dari panel Gerbangku, rentang IP virtual diatur panel otomatis.
 
 ## Sebagai aplikasi panel Gerbangku
 

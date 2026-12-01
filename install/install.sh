@@ -39,12 +39,13 @@ if [[ -f /opt/gerbangku/data.json ]] && command -v python3 >/dev/null; then
   n="$(python3 -c 'import json;print((json.load(open("/opt/gerbangku/data.json")).get("settings") or {}).get("panelName") or "Gerbangku")' 2>/dev/null || true)"
   [[ -n "$n" ]] && NAMA_PANEL="panel $n"
 fi
-# GenieACS yang sudah ada dari ACS-Pro (modifikasi) tidak boleh ditimpa
+# GenieACS yang sudah ada dari ACS-Pro tidak boleh ditimpa
 PEMASANG=""
 [[ -f /opt/genieacs/.dipasang-oleh ]] && PEMASANG="$(cat /opt/genieacs/.dipasang-oleh)"
-if [[ "$PEMASANG" == "acspro" ]] || grep -q '^ExecStart=.*/opt/genieacs-app/' /etc/systemd/system/genieacs-cwmp.service 2>/dev/null; then
+# (ACS-Pro lama tanpa penanda dikenali dari GenieACS ber-patch; ACS TR-069 sendiri menulis penanda)
+if [[ "$PEMASANG" == "acspro" ]] || { [[ -z "$PEMASANG" ]] && grep -q '^ExecStart=.*/opt/genieacs-app/' /etc/systemd/system/genieacs-cwmp.service 2>/dev/null; }; then
   echo "ACS-Pro (GenieACS modifikasi) sudah terpasang di VPS ini. ACS TR-069 dan ACS-Pro tidak bisa dipasang bersamaan."
-  echo "Lepas ACS-Pro dulu bila ingin memakai GenieACS asli."
+  echo "Lepas ACS-Pro dulu bila ingin memakai ACS TR-069."
   exit 1
 fi
 if [[ $ADDON -eq 1 && ! -f "$REPO_DIR/data/panel-link.json" ]]; then
@@ -259,6 +260,11 @@ t_systemd() {
   systemctl daemon-reload
   for s in cwmp nbi fs ui; do systemctl enable --now genieacs-$s; done
 }
+t_patch() {
+  # Patch IP virtual (NETMAP): satu-satunya tambahan pada GenieACS asli.
+  # Selalu dipasang, aktif hanya bila rentang IP virtual diisi; bila gagal dibangun, GenieACS asli tetap jalan.
+  bash "$REPO_DIR/tools/virtual-ip.sh" build || echo "PERINGATAN: patch IP virtual gagal dibangun — GenieACS asli tetap dipakai. Coba lagi: bash $REPO_DIR/tools/virtual-ip.sh build"
+}
 t_firewall() {
   # Mode add-on: ONT menghubungi CWMP lewat VPN panel, port tidak perlu dibuka ke internet
   if [[ $ADDON -eq 1 ]]; then echo "Mode add-on: port CWMP tidak dibuka ke internet."; return 0; fi
@@ -280,7 +286,8 @@ langkah "Memasang Node.js"             25 t_node
 langkah "Memasang MongoDB 7.0"         50 t_mongo
 langkah "Memasang GenieACS asli"       70 t_genieacs
 langkah "Menyiapkan user & environment" 76 t_env
-langkah "Mengaktifkan layanan"         86 t_systemd
+langkah "Mengaktifkan layanan"         82 t_systemd
+langkah "Memasang patch IP virtual"    86 t_patch
 langkah "Mengatur firewall"            88 t_firewall
 echo "    Impor konfigurasi dapat dilewati dengan: GENIEACS_SKIP_IMPORT=1"
 langkah "Mengimpor konfigurasi"        100 t_import
@@ -288,11 +295,13 @@ langkah "Mengimpor konfigurasi"        100 t_import
 echo
 if [[ $ADDON -eq 1 ]]; then
   echo "ACS TR-069 terpasang sebagai aplikasi ${NAMA_PANEL} (100%)."
-  echo "UI GenieACS dibuka lewat ${NAMA_PANEL}."
+  echo "UI GenieACS dibuka lewat ${NAMA_PANEL}; rentang IP virtual diatur panel otomatis."
   echo "Log pemasangan : $LOG_INSTAL"
   exit 0
 fi
 echo "ACS TR-069 selesai terpasang (100%). Cek status:  systemctl status genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui"
+echo "Patch IP virtual : $(bash "$REPO_DIR/tools/virtual-ip.sh" status 2>/dev/null | head -2 | tr '\n' ' ')"
+echo "                   aktifkan bila router memakai NETMAP: bash $REPO_DIR/tools/virtual-ip.sh set <rentang IP virtual>"
 echo "Port layanan       : UI ${PORT_UI} - CWMP ${PORT_CWMP} - FS ${PORT_FS} - NBI ${PORT_NBI} (khusus localhost)"
 if [[ -n "$CATATAN_PORT" ]]; then printf '%b' "$CATATAN_PORT"; fi
 echo "UI resmi GenieACS : http://<IP-SERVER>:${PORT_UI}  (admin/admin — GANTI password setelah login pertama)"
