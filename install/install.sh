@@ -256,7 +256,20 @@ t_env() {
   chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 }
 t_systemd() {
-  cp "$SCRIPT_DIR/systemd/"*.service /etc/systemd/system/
+  # ExecStart mengikuti lokasi biner yang sebenarnya: build patch IP virtual (/opt/genieacs-app) bila sudah
+  # terpasang, selain itu biner npm global (bisa /usr/bin atau /usr/local/bin, tergantung prefix npm).
+  local s cur bin
+  for s in cwmp nbi fs ui; do
+    cur="$(grep -m1 '^ExecStart=' "/etc/systemd/system/genieacs-$s.service" 2>/dev/null || true)"
+    cp "$SCRIPT_DIR/systemd/genieacs-$s.service" /etc/systemd/system/
+    if [[ "$cur" == *"/opt/genieacs-app/bin/genieacs-$s"* && -f "/opt/genieacs-app/bin/genieacs-$s" ]]; then
+      bin="${cur#ExecStart=}"
+    else
+      bin="$(command -v "genieacs-$s" || true)"
+    fi
+    [[ -n "$bin" ]] || { echo "GAGAL: biner genieacs-$s tidak ditemukan (npm install -g genieacs gagal?)"; return 1; }
+    sed -i "s#^ExecStart=.*#ExecStart=${bin}#" "/etc/systemd/system/genieacs-$s.service"
+  done
   systemctl daemon-reload
   for s in cwmp nbi fs ui; do systemctl enable --now genieacs-$s; done
 }
